@@ -5112,8 +5112,14 @@ function buildStage(idx){
   var signI=0;
   /* fixed centres/widths with real gaps: the old 13.5m hero block
      overlapped both neighbours on the same front plane, so their
-     windows z-fought and flickered as the camera moved */
-  var buildingXs=[-52.4,-45.2,-34,-22.8,-13.6,-4.4,4.8,14,23.2,32.4,41.6,50.8];
+     windows z-fought and flickered as the camera moved. Centres are
+     9.2m apart (11.2m around the 12.4m hero) and widths cap at 8.8m,
+     so no two fronts can ever share the z=-8.1 plane. The leftmost
+     centre was -52.4 — only 7.2m from its neighbour, guaranteeing a
+     0.8-1.6m coplanar overlap whose z-fight showed as the blocky
+     flickering strip under the HUD at every level start (NOODLE BAR /
+     KARAOKE boundary); -54.4 restores the 9.2m pattern. */
+  var buildingXs=[-54.4,-45.2,-34,-22.8,-13.6,-4.4,4.8,14,23.2,32.4,41.6,50.8];
   for(var bxi=0;bxi<buildingXs.length;bxi++){
     var x=buildingXs[bxi];
     var isHero=Math.abs(x+34)<4.6;
@@ -5127,7 +5133,7 @@ function buildStage(idx){
     var side=M(new THREE.Color(base).multiplyScalar(.72).getHex(),.92);
     var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,5),[side,side,M(0x2a2e36,.95),side,front,side]);
     b.position.set(x,h/2,-10.6);b.castShadow=true;b.receiveShadow=false;worldGroup.add(b);
-    box(w+.5,.4,5.5,M(0x2a2e36,.9),x,h+.18,-10.6,worldGroup); /* parapet */
+    box(w+.3,.4,5.5,M(0x2a2e36,.9),x,h+.18,-10.6,worldGroup); /* parapet: w+.3 caps at 9.1m < 9.2m spacing, so neighbouring parapets never overlap coplanar */
     var ledge=box(w+.3,.30,.58,M(0x3a3f4a,.85),x,3.62,-7.90,worldGroup); /* shopfront ledge */
     ledge.castShadow=false; /* thin full-width caster: its shadow strip shimmered/flickered at level start */
     if(!isHero&&Math.random()<.8){ /* rooftop clutter */
