@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -18,7 +18,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;font-family:"Barlow Condensed",Arial Narrow,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0e14;font-family:"Barlow Condensed",Arial Narrow,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+body{position:fixed;inset:0;width:100%}
+#game,#game canvas,#hud,#touch,#joyBase,.tBtn,.iconBtn{touch-action:none}
+.panel{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.setRow input[type=range]{touch-action:pan-x}
 #game{position:fixed;inset:0}
 canvas{display:block}
 .hidden{display:none!important}
@@ -211,6 +215,57 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
   #rating{font-size:64px}
 }
 @media (prefers-reduced-motion:reduce){#promptText,#goArrow,#demoFill.full{animation:none}}
+/* ---------- Text fit: nothing cropped at any size/orientation ---------- */
+#hudTop{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+#jackPlate,#scorePlate{min-width:0;max-width:48vw}
+#jackName{overflow-wrap:break-word;line-height:1.05}
+#stageLine,#objective{overflow-wrap:break-word;max-width:44vw}
+#score{overflow-wrap:break-word}
+#combo{max-width:42vw}
+#comboWord{overflow-wrap:break-word;line-height:1.05}
+#bossName{font-size:clamp(19px,4.6vw,26px);overflow-wrap:break-word;line-height:1.05;padding:0 6px}
+#subtitle{box-sizing:border-box;padding:0 4px}
+#subtitle .line{max-width:100%;box-sizing:border-box;overflow-wrap:break-word;font-size:clamp(18px,3.4vw,32px);line-height:1.18}
+#subtitle.big .line{font-size:clamp(21px,5.2vw,48px)}
+#prompt{box-sizing:border-box;padding:0 6px}
+#promptText{font-size:clamp(22px,5vw,40px);line-height:1.08;overflow-wrap:break-word}
+#banner{box-sizing:border-box;padding:0 14px}
+#bannerMain{font-size:clamp(30px,8.2vw,96px);line-height:.98;letter-spacing:3px;overflow-wrap:break-word}
+#bannerSub{font-size:clamp(16px,3vw,27px);line-height:1.15;overflow-wrap:break-word;padding:0 8px}
+#toast{box-sizing:border-box;overflow-wrap:break-word;line-height:1.2}
+#goArrow{max-width:30vw}
+h2.screenTitle{font-size:clamp(34px,8vw,68px);line-height:1.02;overflow-wrap:break-word;padding:2px 8px 0}
+.bigBtn{max-width:92vw;overflow-wrap:break-word;line-height:1.08;text-align:center}
+.card{box-sizing:border-box;overflow-wrap:break-word}
+.card td{overflow-wrap:break-word}
+.statGrid{grid-template-columns:minmax(0,1fr) auto;overflow-wrap:break-word}
+.setRow{flex-wrap:wrap}
+.setRow>span{min-width:0;overflow-wrap:break-word}
+.setRow input[type=range]{flex:1 1 130px;min-width:0}
+#pauseQuote,#overLine{overflow-wrap:break-word;padding:0 10px;line-height:1.25}
+.footNote{overflow-wrap:break-word;padding:0 6px}
+.tBtn{line-height:1.05;overflow-wrap:anywhere;padding:2px}
+#errBox{overflow-wrap:anywhere}
+/* Menu screens: heading and buttons pinned, middle scrolls.
+   (Flex-centred panels taller than the screen used to clip the
+   heading off the top and BACK off the bottom while scrolling.) */
+.overlay{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(12px,env(safe-area-inset-left,0px))}
+.overlay:not(#menu) .panel{display:flex;flex-direction:column;align-items:stretch;max-height:100%;overflow:hidden;padding:6px 4px 4px}
+.overlay:not(#menu) .panel>*{flex:0 0 auto;min-height:0}
+.overlay:not(#menu) .panel>.card,.overlay:not(#menu) .panel>.levelGrid,.overlay:not(#menu) .panel>.statGrid{flex:0 1 auto;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+@media (max-width:640px){
+  .card td:first-child{white-space:normal;width:34%}
+  #jackPlate{max-width:52vw}#scorePlate{max-width:42vw}
+  #stageLine,#objective{max-width:40vw}
+}
+@media (orientation:landscape) and (max-height:560px){
+  h2.screenTitle{font-size:clamp(28px,9vh,44px)}
+  #bannerMain{font-size:clamp(28px,11vh,72px)}
+  #subtitle .line{font-size:clamp(16px,4.6vh,24px)}
+  #subtitle.big .line{font-size:clamp(19px,6.4vh,32px)}
+  #promptText{font-size:clamp(20px,7vh,34px)}
+}
+
 </style>
 </head>
 <body>
@@ -281,9 +336,9 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
       <tr><td>Punch (J / tap)</td><td>Chain <b>punch → punch → kick</b>. Keep mashing, it's that kind of game.</td></tr>
       <tr><td>Kick (K)</td><td>Big boot. Launches officers into other officers. Comedy!</td></tr>
       <tr><td>Jump (Space)</td><td>Then <b>PUNCH</b> mid-air for a flying kick.</td></tr>
-      <tr><td>Dodge (Shift)</td><td>Roll through trouble. Dodge the instant an officer lunges for a headlock = <b>JUDO REVERSAL!</b></td></tr>
+      <tr><td>Dodge (Shift)</td><td>Roll through trouble — even while carrying a wok overhead. Dodge the instant an officer lunges for a headlock (hands free) = <b>JUDO REVERSAL!</b></td></tr>
       <tr><td>Grab (E)</td><td>Grab an officer, pummel with J, or hold a direction + J to throw him. Picks up cones, bins &amp; chairs — press <b>GRAB again</b> (or J) to hurl the item.</td></tr>
-      <tr><td>Manifest! (L)</td><td>When the gold <b>DEMOCRACY</b> meter is full: a circular declaration that sends everyone flying.</td></tr>
+      <tr><td>Manifest! (L)</td><td>When the gold <b>DEMOCRACY</b> meter is full: a circular declaration that sends everyone flying. Works while carrying, too — the item spins with you.</td></tr>
       <tr><td>Headlocked!</td><td><b>MASH PUNCH</b> to break free. Fail and the Arrest-o-Meter climbs. Full meter = arrested, lose a life.</td></tr>
       <tr><td>Food</td><td>Spring rolls, dumplings &amp; fortune cookies heal you. Obviously.</td></tr>
     </table></div>
@@ -1024,8 +1079,13 @@ function floorTex(){
 function wordTex(word,color){
   var key="word"+word+color;
   if(texCache[key])return texCache[key];
-  texCache[key]=canvasTex(384,160,function(g){
-    g.translate(192,80);g.rotate(-.07);
+  /* canvas sized to the measured word: a fixed 384px canvas cropped
+     long floaters ("JUDO REVERSAL!", "SUPERINTENDENT!") at both ends */
+  var meas=document.createElement("canvas").getContext("2d");
+  meas.font="900 92px Impact, Arial Black, sans-serif";
+  var tw=Math.ceil(meas.measureText(word).width)+56;
+  texCache[key]=canvasTex(Math.max(192,tw),160,function(g,w,h){
+    g.translate(w/2,80);g.rotate(-.07);
     g.font="900 92px Impact, Arial Black, sans-serif";g.textAlign="center";g.textBaseline="middle";
     g.lineWidth=18;g.strokeStyle="#14100a";g.strokeText(word,0,0);
     g.fillStyle=color;g.fillText(word,0,0);
@@ -3536,6 +3596,15 @@ function computePose(anim,t,phase,time,opts){
       p.shLX=-1.15;p.shRX=-1.15;p.elLX=-2.05;p.elRX=-2.05;
       p.headX=.62;p.headZ=.45;p.spine=.58;p.mouth=.9;
       break;
+    case "dodgeCarry": /* shoulder roll with a wok/bin overhead —
+       silly, and staying: legs tuck like the plain roll but both
+       hands never let go of the item */
+      p.rigX=t*Math.PI*2;p.rigY=0;
+      p.hipLX=-1.55;p.hipRX=-1.55;p.kneeLX=2.15;p.kneeRX=2.15;
+      p.shLX=-2.92;p.shRX=-2.92;p.shLZ=-.32;p.shRZ=.32;
+      p.elLX=-.38;p.elRX=-.38;
+      p.headX=.35;p.headZ=.2;p.spine=.3;p.mouth=1.05;
+      break;
     case "hurt":
       p.rigX=-.42;p.headX=-.4;p.headZ=.25;
       p.shLX=-1.5;p.shRX=.7;p.shLZ=-1.0;p.shRZ=1.0;p.elLX=-.3;p.elRX=-.3;
@@ -3622,6 +3691,14 @@ function computePose(anim,t,phase,time,opts){
     case "special": /* THE DEMOCRACY MANIFEST: arms flung wide, spinning */
       p.shLX=-.25;p.shRX=-.25;p.shLZ=-1.62;p.shRZ=1.62;p.elLX=-.12;p.elRX=-.12;
       p.headX=-.42;p.rigX=-.14;p.rigY=.22*s(Math.PI*clamp(t,0,1));
+      p.hipLX=-.3;p.hipRX=.3;p.kneeLX=.35;p.kneeRX=.35;p.mouth=1.45;
+      break;
+    case "specialCarry": /* MANIFEST with a wok/bin overhead: both
+       hands stay gripping it while the whole rig spins — the item
+       rides round with him instead of floating over wide-flung arms */
+      p.shLX=-2.95;p.shRX=-2.95;p.shLZ=-.34;p.shRZ=.34;
+      p.elLX=-.34;p.elRX=-.34;
+      p.headX=-.42;p.rigX=-.10;p.rigY=.22*s(Math.PI*clamp(t,0,1));
       p.hipLX=-.3;p.hipRX=.3;p.kneeLX=.35;p.kneeRX=.35;p.mouth=1.45;
       break;
     case "celebrate":
@@ -3747,15 +3824,15 @@ function limbDir(shX,shZ){
 function applyPose(person,anim,t,phase,time,dt,opts){
   var target=computePose(anim,t,phase,time,opts);
   if(!person.pose||person.pose.rigX==null)person.pose=basePose();
-  var rate=(anim==="dodge"||anim==="thrown"||anim==="down"||anim==="ko")?34:23;
+  var rate=(anim==="dodge"||anim==="dodgeCarry"||anim==="thrown"||anim==="down"||anim==="ko")?34:23;
   var k=1-Math.exp(-dt*rate);
   for(var i=0;i<POSE_KEYS.length;i++){
     var key=POSE_KEYS[i];
-    if(key==="rigX"&&(anim==="dodge"||anim==="thrown")){person.pose[key]=target[key];continue;}
+    if(key==="rigX"&&(anim==="dodge"||anim==="dodgeCarry"||anim==="thrown")){person.pose[key]=target[key];continue;}
     person.pose[key]=lerp(person.pose[key],target[key],k);
   }
   var p=person.pose;
-  var whole=Math.abs(p.rigX)>.85||anim==="dodge"||anim==="thrown"||
+  var whole=Math.abs(p.rigX)>.85||anim==="dodge"||anim==="dodgeCarry"||anim==="thrown"||
             anim==="down"||anim==="ko"||anim==="downFace"||anim==="getup";
   var rigLean=whole?p.rigX:p.rigX*.5;
   person.rig.rotation.set(rigLean,(p.rigSpin+(opts&&opts.spin?opts.spin:0))*(whole?1:.62),p.rigZ);
@@ -3764,9 +3841,9 @@ function applyPose(person,anim,t,phase,time,dt,opts){
      rigX spin swings the head 1.8m under the road. Offsetting the rig
      by (centre - R*centre) rotates the tucked body about its own
      centre instead: the roll/tumble stays on the ground plane. */
-  if(anim==="dodge"||anim==="thrown"){
-    var theta=p.rigX,cPiv=anim==="dodge"?.88:.86;
-    var centreY=anim==="dodge"
+  if(anim==="dodge"||anim==="dodgeCarry"||anim==="thrown"){
+    var theta=p.rigX,cPiv=anim==="thrown"?.86:.88;
+    var centreY=anim!=="thrown"
       ?.88-.14*Math.sin(Math.PI*clamp(theta/(Math.PI*2),0,1)):.90;
     rigY=centreY-cPiv*Math.cos(theta);
     rigOffZ=-cPiv*Math.sin(theta);
@@ -3806,7 +3883,7 @@ function applyPose(person,anim,t,phase,time,dt,opts){
       if(opts&&opts.talk)
         open=clamp(open*(.70+.48*Math.abs(Math.sin(time*10.5+person.phase))),.12,1);
       if(anim==="titleJack")open=.06+.025*Math.abs(Math.sin(time*2.6));
-      if(anim==="headlocked"||anim==="special")open=Math.max(open,.85);
+      if(anim==="headlocked"||anim==="special"||anim==="specialCarry")open=Math.max(open,.85);
       person.faceDetail.mouth.value=open;
     }
     /* arms: old pose side +X is the model's LeftArm, -X its RightArm */
@@ -3833,7 +3910,7 @@ function applyPose(person,anim,t,phase,time,dt,opts){
               anim==="grabHold"||anim==="charge"||
               anim==="strikeTelegraph"||anim==="throw"||anim==="itemThrow"||
               anim==="carry"||anim==="carryWalk"||anim==="carryRun"||
-              anim==="carryJump")?.95:.38;
+              anim==="carryJump"||anim==="specialCarry"||anim==="dodgeCarry")?.95:.38;
     for(var fi=0;fi<person.fingerBones.length;fi++){
       var fb=person.fingerBones[fi],curl=fist;
       if(gripping){ /* fingers wrap a surface: base, mid, tip differ */
@@ -4523,37 +4600,95 @@ function carClosest(car,px,pz){
           d:Math.sqrt(dist2(px,pz,wx,wz))};
 }
 var dentMat=null,crackMat=null,scorchMat=null;
+/* Feathered scuff texture: an irregular darkened patch that fades
+   into the paint, with bright bare-metal scratches and a crease —
+   reads as dented/scraped panel on any paint colour, where the old
+   solid dark disc read as a black circle stuck on the car. */
+function dentTex(scorched){
+  var key=scorched?"dentScorch":"dent";
+  if(texCache[key])return texCache[key];
+  texCache[key]=canvasTex(256,176,function(g){
+    g.clearRect(0,0,256,176);
+    var cx=128,cy=88;
+    /* irregular feathered darkening, built from overlapping blobs */
+    for(var i=0;i<26;i++){
+      var a=rand(0,Math.PI*2),d=rand(0,52);
+      var bx=cx+Math.cos(a)*d*1.35,by=cy+Math.sin(a)*d*.72;
+      var br=rand(26,64)*(1-d/130);
+      var grad=g.createRadialGradient(bx,by,0,bx,by,br);
+      var alpha=(scorched?.30:.20)*(1-d/95);
+      grad.addColorStop(0,"rgba(12,13,16,"+alpha.toFixed(3)+")");
+      grad.addColorStop(1,"rgba(12,13,16,0)");
+      g.fillStyle=grad;
+      g.beginPath();g.arc(bx,by,br,0,7);g.fill();
+    }
+    /* a soft highlight crescent low on the patch: the panel bowing
+       in catches light along its lower edge */
+    var hg=g.createRadialGradient(cx,cy+34,4,cx,cy+34,86);
+    hg.addColorStop(0,"rgba(255,255,255,.20)");
+    hg.addColorStop(.55,"rgba(255,255,255,.05)");
+    hg.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=hg;g.beginPath();
+    g.ellipse(cx,cy+30,92,40,0,0,7);g.fill();
+    /* crease lines radiating from the impact point */
+    for(var c=0;c<5;c++){
+      var ca=rand(-.5,.5)+(c%2?2.7:.4),cl=rand(38,86);
+      g.strokeStyle="rgba(10,11,14,"+(scorched?.55:.42)+")";
+      g.lineWidth=rand(1.4,2.6);g.lineCap="round";
+      g.beginPath();g.moveTo(cx+rand(-8,8),cy+rand(-6,6));
+      g.quadraticCurveTo(cx+Math.cos(ca)*cl*.55,cy+Math.sin(ca)*cl*.4+rand(-7,7),
+        cx+Math.cos(ca)*cl,cy+Math.sin(ca)*cl*.62);
+      g.stroke();
+    }
+    /* bare-metal scratches: bright silver streaks through the paint */
+    for(var k=0;k<9;k++){
+      var sx=cx+rand(-62,30),sy=cy+rand(-30,30),sa=rand(-.35,.35),sl=rand(22,74);
+      g.strokeStyle="rgba(214,220,228,"+rand(.45,.9).toFixed(2)+")";
+      g.lineWidth=rand(.8,2.0);g.lineCap="round";
+      g.beginPath();g.moveTo(sx,sy);
+      g.lineTo(sx+Math.cos(sa)*sl,sy+Math.sin(sa)*sl*.6);g.stroke();
+    }
+    /* chipped paint flecks near the centre */
+    for(var f=0;f<16;f++){
+      g.fillStyle="rgba(196,204,214,"+rand(.35,.8).toFixed(2)+")";
+      g.beginPath();
+      g.ellipse(cx+rand(-46,46),cy+rand(-24,24),rand(1,3.2),rand(.7,1.8),
+        rand(0,3),0,7);
+      g.fill();
+    }
+  });
+  return texCache[key];
+}
 function addCarDent(car,hx,hz,big){
   if(car.dents>8)return;
   car.dents++;
-  if(!dentMat)dentMat=new THREE.MeshStandardMaterial({color:0x2c2e33,
-    roughness:.92,metalness:.25,polygonOffset:true,polygonOffsetFactor:-2});
-  if(!scorchMat)scorchMat=new THREE.MeshStandardMaterial({color:0x17181c,
-    roughness:.97,polygonOffset:true,polygonOffsetFactor:-2});
+  if(!dentMat)dentMat=new THREE.MeshStandardMaterial({map:dentTex(false),
+    transparent:true,depthWrite:false,roughness:.55,metalness:.45,
+    polygonOffset:true,polygonOffsetFactor:-2});
+  if(!scorchMat)scorchMat=new THREE.MeshStandardMaterial({map:dentTex(true),
+    transparent:true,depthWrite:false,roughness:.8,metalness:.25,
+    polygonOffset:true,polygonOffsetFactor:-2});
   var loc=carLocal(car,hx,hz),grp=car.group.userData.dmgGroup;
-  var r=big?.40:.30;
-  var dent=new THREE.Mesh(new THREE.CircleGeometry(r,18),
+  var w=big?.66:.50,h=big?.46:.35;
+  var dent=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     car.stage>=3?scorchMat:dentMat);
-  dent.scale.set(1.25,.78,1);
   if(Math.abs(loc.lx)>2.25){ /* nose / tail hit */
-    dent.position.set(loc.lx>0?2.50:-2.50,.66,clamp(loc.lz,-.6,.6));
+    dent.position.set(loc.lx>0?2.48:-2.48,.64,clamp(loc.lz,-.55,.55));
     dent.rotation.y=loc.lx>0?Math.PI/2:-Math.PI/2;
   }else{
     var side=loc.lz>=0?1:-1;
-    dent.position.set(clamp(loc.lx,-2.25,2.25),.64,side*.948);
+    var dx=clamp(loc.lx,-2.18,2.18);
+    /* keep the scuff on painted panel: nudge it clear of the wheel
+       arches (centres +-1.52, radius .43) so it never floats as a
+       blob over the arch cutout / tyre */
+    [-1.52,1.52].forEach(function(ax){
+      if(Math.abs(dx-ax)<.58)dx=ax+(dx<ax?-.58:.58);
+    });
+    dent.position.set(dx,.70,side*.948);
     if(side<0)dent.rotation.y=Math.PI;
   }
-  dent.rotation.z=rand(-.5,.5);
+  dent.rotation.z=rand(-.35,.35);
   dent.renderOrder=2;grp.add(dent);
-  /* crumpled crease across the dent */
-  var crease=new THREE.Mesh(new THREE.PlaneGeometry(r*1.7,.045),scorchMat);
-  crease.position.copy(dent.position);
-  crease.position.x+=dent.rotation.y===0?0:0;
-  if(Math.abs(loc.lx)<=2.25)crease.position.z+=(loc.lz>=0?1:-1)*.004;
-  else crease.position.x+=(loc.lx>0?1:-1)*.004;
-  crease.rotation.copy(dent.rotation);
-  crease.rotation.z+=rand(-.7,.7);
-  crease.renderOrder=3;grp.add(crease);
 }
 function addCarCrack(car,hx,hz){
   if(!crackMat)crackMat=new THREE.MeshBasicMaterial({map:crackTex(),
@@ -5320,12 +5455,17 @@ function updateParticles(dt){
 }
 var floaters=[];
 function floater(word,color,x,y,z,big){
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:wordTex(word,color),transparent:true,depthWrite:false}));
+  var tex=wordTex(word,color);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
   sp.position.set(x,y,z);
-  var s=big?2.9:1.65;sp.scale.set(s,s*.42,1);
+  /* width follows the word's real aspect (capped so a long word
+     near a screen edge still fits), height stays constant */
+  var s=big?2.9:1.65;
+  var w=Math.min(s*(tex.image.width/384),big?5.6:3.8);
+  sp.scale.set(w,s*.42,1);
   sp.material.rotation=rand(-.14,.14);
   fxGroup.add(sp);
-  floaters.push({sp:sp,life:.68,max:.68,vy:2.3});
+  floaters.push({sp:sp,life:.68,max:.68,vy:2.3,baseX:w,baseY:s*.42});
 }
 function updateFloaters(dt){
   for(var i=floaters.length-1;i>=0;i--){
@@ -5333,8 +5473,8 @@ function updateFloaters(dt){
     f.sp.position.y+=f.vy*dt;f.vy*=.92;
     var t=f.life/f.max;
     f.sp.material.opacity=clamp(t*1.8,0,1);
-    var pop=1+.35*Math.max(0,t-.82)/.18;
-    f.sp.scale.x*= (pop>1?1.04:1);
+    var pop=1+.30*Math.max(0,t-.82)/.18;
+    f.sp.scale.set(f.baseX*pop,f.baseY*pop,1);
     if(f.life<=0){fxGroup.remove(f.sp);f.sp.material.dispose();floaters.splice(i,1);}
   }
 }
@@ -5669,7 +5809,12 @@ function summonMinions(from,n){
 }
 function damagePlayer(dmg,dirx,dirz,knock){
   if(!player||player.invuln>0)return false;
-  if(G.pendingThrow&&!G.pendingThrow.released)dropCarried();
+  if(G.pendingThrow){
+    if(!G.pendingThrow.released)dropCarried();
+    else G.pendingThrow=null; /* released already: follow-through
+      interrupted, nothing left to clear later — leaving it set
+      locked out throwing/punching on the next pickup */
+  }
   if(player.state==="dodge"||player.state==="special"||player.state==="headlocked"||player.state==="celebrate")return false;
   player.hp-=dmg;
   player.person.flashT=.1;
@@ -5694,6 +5839,7 @@ function loseLife(reason){
   clearHeadlockUI();
   if(G.grabbing){G.grabbing.state="hurt";G.grabbing.stateT=0;G.grabbing=null;}
   if(G.carrying){dropCarried(); }
+  G.pendingThrow=null;
   if(G.lives<0){gameOver(reason);return;}
   banner(reason==="arrested"?"ARRESTED!":"DOWN GOES JACK!",
     reason==="arrested"?"The headlock wins… briefly.":"Democracy gets back up.",2.2);
@@ -5803,7 +5949,8 @@ function breakProp(p,dirx,dirz){
 function doSpecial(){
   if(G.democracy<100){toast("Democracy meter not full yet — keep manifesting!");return false;}
   G.democracy=0;G.democracyMode=6;
-  player.state="special";player.stateT=0;player.anim="special";player.animT=0;
+  player.state="special";player.stateT=0;
+  player.anim=G.carrying?"specialCarry":"special";player.animT=0;
   player.invuln=1.2;player.vx=player.vz=0;
   say(QUOTES.special[0],"JACK",3.2,true);
   banner("BLAM! DEMOCRACY MANIFEST!","",1.5);
@@ -6072,7 +6219,11 @@ function thrownHitT(x0,z0,y0,x1,z1,y1,e){
   return t;
 }
 function throwCarried(dirx,dirz){
-  var p=G.carrying;if(!p||G.pendingThrow)return;
+  var p=G.carrying;if(!p)return;
+  if(G.pendingThrow){
+    if(player.state==="throwItem")return; /* throw already winding up */
+    G.pendingThrow=null; /* stale lock from an interrupted throw */
+  }
   if(dirx==null){var fv=facingVec(player.face);dirx=fv.x;dirz=fv.z;}
   /* face the aim-assisted target for the windup; the throw itself is
      re-planned at release so a moving officer is still tracked */
@@ -6150,18 +6301,6 @@ function pressAction(action){
     if(action==="dodge"){throwGrabbed(-Math.sin(player.face),-Math.cos(player.face));return;}
     return;
   }
-  if(G.carrying&&action==="dodge"){
-    /* hands full overhead: no dodge roll (or judo reversal) until the
-       item is thrown — rolling with a bin overhead looks silly.
-       Subtle denied cue, throttled so mashing Shift/DODGE can't spam it;
-       movement, jump and grab-again throw are untouched. */
-    if(G.time-G.carryDenyT>.9){
-      G.carryDenyT=G.time;
-      floater("HANDS FULL!","#ffd94d",player.x,3.15,player.z,false);
-      AudioSys.tone(160,.12,"square",.08,110);
-    }
-    return;
-  }
   if(G.carrying&&(action==="grab"||action==="light"||action==="heavy")){
     var tmv=moveVector();
     if(tmv.len>=.3){var tl=Math.sqrt(tmv.x*tmv.x+tmv.z*tmv.z)||1;
@@ -6195,12 +6334,13 @@ function pressAction(action){
     enemies.forEach(function(e){
       if(e.state==="grabTelegraph"&&dist2(e.x,e.z,player.x,player.z)<9)grabber=e;
     });
-    if(grabber){judoReversal(grabber);player.dodgeCd=.5;return;}
+    if(grabber&&!G.carrying){judoReversal(grabber);player.dodgeCd=.5;return;}
     var mv2=moveVector();
     var dir=mv2.len>.3?mv2:facingVec(player.face);
     var dl=Math.sqrt(dir.x*dir.x+dir.z*dir.z)||1;
     player.face=Math.atan2(dir.x,dir.z);
-    player.state="dodge";player.stateT=0;player.anim="dodge";player.animT=0;
+    player.state="dodge";player.stateT=0;
+    player.anim=G.carrying?"dodgeCarry":"dodge";player.animT=0;
     player.vx=dir.x/dl*12.6;player.vz=dir.z/dl*12.6;
     player.invuln=Math.max(player.invuln,.46);player.dodgeCd=.48;
     player.comboStep=0;
@@ -6216,6 +6356,31 @@ function pressAction(action){
 function updatePlayer(dt){
   var p=player;if(!p)return;
   p.stateT+=dt;p.animT+=dt;
+  /* input-lock watchdog: locks must match the state that owns them */
+  if(G.pendingThrow&&p.state!=="throwItem")G.pendingThrow=null;
+  if(G.carrying&&G.carrying.state!=="held")G.carrying=null;
+  if(G.grabbing&&p.state!=="grabHold"){
+    if(G.grabbing.state==="grabbed"){
+      G.grabbing.state="recover";G.grabbing.stateT=0;}
+    G.grabbing=null;$("prompt").classList.add("hidden");}
+  if(G.headlock&&p.state!=="headlocked"){
+    if(G.headlock.e.state==="headlocking"){
+      G.headlock.e.state="recover";G.headlock.e.stateT=0;}
+    G.headlock=null;$("prompt").classList.add("hidden");}
+  if(p.state==="headlocked"&&!G.headlock){p.state="free";p.stateT=0;}
+  var stateLimit={attack:1.6,dodge:1.4,hurt:1.2,down:1.8,getup:1.4,
+    throwItem:1.5,special:1.8,grabHold:4.5,headlocked:7}[p.state];
+  if(stateLimit&&p.stateT>stateLimit){
+    if(G.headlock)resolveHeadlock(true);
+    else{
+      G.pendingThrow=null;
+      if(G.grabbing){
+        if(G.grabbing.state==="grabbed"){
+          G.grabbing.state="recover";G.grabbing.stateT=0;}
+        G.grabbing=null;$("prompt").classList.add("hidden");}
+      p.state="free";p.stateT=0;p.buffered=null;p.attack=null;
+    }
+  }
   p.invuln=Math.max(0,p.invuln-dt);
   p.dodgeCd=Math.max(0,p.dodgeCd-dt);
   var mv=moveVector();
@@ -6342,6 +6507,37 @@ function updatePlayer(dt){
       cp.y=p.y+2.04+.34*Math.sin(tt*Math.PI)-.05*arc;
       cp.group.position.set(cp.x,cp.y,cp.z);
       cp.group.rotation.x=-.9*arc;
+    }else if(p.state==="dodge"){
+      /* roll with item: rotate the overhead grip point about the
+         rig's centre pivot (see applyPose) so the item somersaults
+         in Jack's hands, pitch matching his body; clamped so it
+         scrapes along the road instead of burying under it */
+      var th=clamp(p.stateT/.42,0,1)*Math.PI*2;
+      var centreY=.88-.14*Math.sin(Math.PI*clamp(th/(Math.PI*2),0,1));
+      var oy=2.04-.88,oz=.10;
+      var wy=centreY+oy*Math.cos(th)-oz*Math.sin(th);
+      var wz=oy*Math.sin(th)+oz*Math.cos(th);
+      var fvD=facingVec(p.face);
+      cp.x=p.x+fvD.x*wz;cp.z=p.z+fvD.z*wz;
+      cp.y=p.y+Math.max(wy,.34);
+      cp.group.position.set(cp.x,cp.y,cp.z);
+      cp.group.rotation.order="YXZ";
+      cp.group.rotation.y=p.face;
+      cp.group.rotation.x=th;
+      cp.group.rotation.z=0;
+    }else if(p.state==="special"){
+      /* MANIFEST spin: item stays gripped overhead and whirls round
+         with Jack — same yaw the rig gets in applyPose (spin*.62),
+         lifted a touch by the spin, slight outward tilt. It is
+         still carried afterwards, so throw/dodge rules are as before. */
+      var spinYaw=p.face+spin*.62;
+      var fvS=facingVec(spinYaw);
+      var lift=.16*Math.sin(Math.PI*clamp(p.stateT/.72,0,1));
+      cp.x=p.x+fvS.x*.10;cp.z=p.z+fvS.z*.10;cp.y=p.y+2.04+lift;
+      cp.group.position.set(cp.x,cp.y,cp.z);
+      cp.group.rotation.order="YXZ";cp.group.rotation.z=0;
+      cp.group.rotation.x=.14;
+      cp.group.rotation.y=spinYaw;
     }else{
       /* base of the item rests in both raised hands (~2.04m), with
          the run bob and jump height — never floating over his head */
@@ -6349,9 +6545,11 @@ function updatePlayer(dt){
       var bob=p.moving?Math.abs(Math.sin(p.phase))*.055:Math.sin(G.time*2.6)*.015;
       cp.x=p.x+fvC.x*.10;cp.z=p.z+fvC.z*.10;cp.y=p.y+2.04+bob;
       cp.group.position.set(cp.x,cp.y,cp.z);
+      cp.group.rotation.order="YXZ";cp.group.rotation.z=0;
       cp.group.rotation.x=p.moving?.10:0;
+      cp.group.rotation.y=p.face;
     }
-    cp.group.rotation.y=p.face;
+    if(p.state==="throwItem")cp.group.rotation.y=p.face;
   }
   /* pickups */
   pickups.forEach(function(pk){
@@ -6383,8 +6581,9 @@ function updatePlayer(dt){
   p.person.root.rotation.y=p.face;
   var animT01=p.attack?clamp(p.stateT/p.attack.dur,0,1):clamp(p.animT*2.2,0,1);
   if(p.state==="throwItem")animT01=clamp(p.stateT/.48,0,1);
-  if(p.state==="dodge")animT01=clamp(p.stateT/.42,0,1);
+  if(p.state==="dodge")animT01=clamp(p.stateT/.42,0,1); /* dodge + dodgeCarry */
   if(p.state==="getup")animT01=clamp(p.stateT/.38,0,1);
+  if(p.state==="special")animT01=clamp(p.stateT/.72,0,1);
   applyPose(p.person,p.anim,animT01,p.phase,G.time,dt,{spin:spin,talk:talk});
 }
 /* ================= ENEMY AI ================= */
@@ -7291,6 +7490,27 @@ var KEYMAP={
   KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down"
 };
 function wireInput(){
+  /* iOS Safari ignores user-scalable=no for pinch zoom, and a
+     joystick thumb + button thumb reads as a pinch: the page zooms
+     in with no way back out short of a refresh. Block the browser
+     gesture itself (gesturestart/change/end are Safari-only) and
+     swallow multi-touch moves, while leaving single/multi pointer
+     events alone so joystick + buttons keep working together. */
+  ["gesturestart","gesturechange","gestureend"].forEach(function(t){
+    document.addEventListener(t,function(ev){ev.preventDefault();},
+      {passive:false});
+  });
+  document.addEventListener("touchmove",function(ev){
+    if(ev.touches.length>1)ev.preventDefault();
+    else if(ev.target===renderer.domElement)ev.preventDefault();
+  },{passive:false});
+  var lastTouchEnd=0;
+  document.addEventListener("touchend",function(ev){
+    var now=Date.now();
+    if(now-lastTouchEnd<350&&ev.touches.length===0&&
+       !(ev.target.closest&&ev.target.closest(".overlay")))ev.preventDefault();
+    lastTouchEnd=now;
+  },{passive:false});
   window.addEventListener("keydown",function(ev){
     AudioSys.init();
     if(KEYMAP[ev.code]){keysHeld[KEYMAP[ev.code]]=true;ev.preventDefault();return;}

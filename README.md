@@ -2,6 +2,8 @@
 
 **A Succulent Chinese Beat-'Em-Up**
 
+![Jack Karlson fighting waves of Australian police officers in Democracy Manifest](hero.jpg)
+
 A silly-fun 3D browser arcade beat-'em-up starring Jack Karlson fighting waves of Australian police officers, escaping headlocks, and reclaiming his succulent Chinese meal.
 
 > "Gentlemen, this is democracy manifest!"
@@ -23,7 +25,7 @@ No build step, backend, or database. On a phone, use **Add to Home Screen** for 
 - **K / Right mouse** — Kick
 - **L** — Democracy Manifest special
 - **Space** — Jump
-- **Shift** — Dodge roll
+- **Shift** — Dodge roll (yes, even while carrying a wok overhead)
 - **E** — Grab, throw items, and interact
 - **Esc** — Pause
 
@@ -37,7 +39,7 @@ Use the virtual joystick and on-screen buttons. Multitouch movement and attacks 
 - Ridiculous officer swarms, pile-ons, headlock escapes, and the Democracy Manifest BLAM
 - Commander Brutality final boss
 - Exact quote subtitles from the viral scene
-- Throwable cones, bins, chairs, crates, signs, and woks
+- Throwable cones, bins, chairs, crates, signs, and woks — roll and Manifest with them still in your hands
 - Destructible and damageable cars
 - Food pickups and power-ups
 - Original synthesized funk soundtrack and sound effects
