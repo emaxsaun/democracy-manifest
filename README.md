@@ -8,9 +8,11 @@ A silly-fun 3D browser arcade beat-'em-up starring Jack Karlson fighting waves o
 
 ## Play
 
-Open `index.html` in a modern browser, or deploy this repository as a static site.
+**▶ Play it live: https://emaxsaun.github.io/democracy-manifest/**
 
-No build step, backend, database, or external assets are required. The game is contained in the single `index.html` file.
+Or run it locally: serve this repository folder with any static file server (for example `python3 -m http.server`) and open it in a modern browser. Keep `index.html` and the entire `assets/` folder together — the character models, textures, icons, and Three.js all live in `assets/` and are loaded at runtime, so `index.html` on its own won't start the game. (Opening the file directly via `file://` won't work either, since browsers block those asset fetches.)
+
+No build step, backend, or database. On a phone, use **Add to Home Screen** for a full-screen app icon.
 
 ## Controls
 
