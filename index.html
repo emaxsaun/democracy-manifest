@@ -17,18 +17,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--app-w:100vw;--app-h:100dvh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0e14;font-family:"Barlow Condensed",Arial Narrow,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-body{position:fixed;inset:0;width:100%}
+html,body{margin:0;height:var(--app-h);overflow:hidden;overscroll-behavior:none;background:#0b0e14;font-family:"Barlow Condensed",Arial Narrow,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+/* iOS Home-Screen standalone (portrait) reports a layout height short
+   of the real screen: fixed inset:0 boxes stop ~7% early (black block
+   at the bottom) while the top still runs under the status bar.
+   JS measures the true size into --app-w/--app-h (screen size in
+   standalone, visualViewport otherwise) and every full-screen layer
+   sizes from those vars instead of the short viewport. */
+body{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h)}
 #game,#game canvas,#hud,#touch,#joyBase,.tBtn,.iconBtn{touch-action:none}
 .panel{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .setRow input[type=range]{touch-action:pan-x}
-#game{position:fixed;inset:0}
+#game{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h)}
+#game canvas{width:100%;height:100%}
 canvas{display:block}
 .hidden{display:none!important}
 /* ---------- HUD ---------- */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-#hudTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 14px;gap:10px;background:linear-gradient(180deg,rgba(4,8,20,.72),transparent)}
+#hud{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);pointer-events:none;z-index:5}
+#hudTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;gap:10px;background:linear-gradient(180deg,rgba(4,8,20,.72),transparent)}
 #jackPlate{min-width:min(292px,42vw);background:linear-gradient(160deg,rgba(10,16,30,.55),rgba(10,16,30,.18));border:1px solid rgba(255,217,140,.28);border-radius:8px;padding:7px 10px 9px;backdrop-filter:blur(3px)}
 #scorePlate{background:linear-gradient(200deg,rgba(10,16,30,.5),rgba(10,16,30,.14));border:1px solid rgba(170,200,230,.24);border-radius:8px;padding:6px 10px 8px;backdrop-filter:blur(3px)}
 #jackName{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;font-size:27px;letter-spacing:2.5px;color:#f5e9c8;text-shadow:0 2px 8px rgba(0,0,0,.8);line-height:1}
@@ -50,12 +58,12 @@ canvas{display:block}
 @keyframes scorePop{40%{transform:scale(1.13);color:#ffd98a}}
 #stageLine{font-weight:700;letter-spacing:1.5px;color:#ffd94d;font-size:16px;text-shadow:1px 1px 2px #000}
 #objective{font-weight:600;letter-spacing:.5px;color:#eaf4ff;font-size:16px;text-shadow:1px 1px 2px #000;max-width:44vw}
-#combo{position:absolute;top:17%;right:18px;text-align:center;transform:rotate(4deg);opacity:0;transition:opacity .2s}
+#combo{position:absolute;top:17%;right:18px;text-align:center;transform:rotate(4deg);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
 #comboNum{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;font-size:66px;line-height:.9;color:#ffd98a;text-shadow:0 3px 0 #8a1f16,0 8px 24px rgba(0,0,0,.8)}
 #comboWord{font-family:Bangers,Impact,sans-serif;font-size:24px;letter-spacing:3px;color:#fff;text-shadow:2px 2px 0 #123a7a}
 #combo.pop #comboNum{animation:pop .18s ease}
 @keyframes pop{50%{transform:scale(1.25) rotate(-3deg)}}
-#bossPlate{position:absolute;left:50%;transform:translateX(-50%);top:116px;width:min(560px,72vw);text-align:center;background:linear-gradient(180deg,rgba(20,6,6,.55),rgba(20,6,6,.18));border:1px solid rgba(255,120,100,.4);border-radius:8px;padding:4px 14px 8px;backdrop-filter:blur(3px)}
+#bossPlate{position:absolute;left:50%;transform:translateX(-50%);top:calc(116px + env(safe-area-inset-top,0px));width:min(560px,72vw);text-align:center;background:linear-gradient(180deg,rgba(20,6,6,.55),rgba(20,6,6,.18));border:1px solid rgba(255,120,100,.4);border-radius:8px;padding:4px 14px 8px;backdrop-filter:blur(3px)}
 #bossName{font-family:Bangers,Impact,sans-serif;font-size:26px;letter-spacing:3px;color:#ff5b4d;text-shadow:2px 2px 0 #000}
 #bossBar{height:14px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:4px;overflow:hidden;transform:skewX(-12deg)}
 #bossFill{height:100%;background:linear-gradient(90deg,#e33,#ff9a3d);width:100%;transition:width .2s}
@@ -73,24 +81,24 @@ canvas{display:block}
 @keyframes wiggle{from{transform:rotate(-1.4deg) scale(1)}to{transform:rotate(1.4deg) scale(1.05)}}
 #promptBar{height:14px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:7px;overflow:hidden;margin-top:4px}
 #promptFill{height:100%;width:0%;background:linear-gradient(90deg,#37d95f,#ffd94d)}
-#banner{position:absolute;top:30%;left:0;right:0;text-align:center;opacity:0;pointer-events:none}
+#banner{position:absolute;top:30%;left:0;right:0;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
 #bannerMain{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;font-size:clamp(44px,9vw,96px);letter-spacing:5px;color:#f7ead0;text-shadow:0 3px 0 #8a1f16,0 12px 36px rgba(0,0,0,.85);line-height:.95}
 #bannerSub{font-size:clamp(18px,3vw,27px);font-weight:700;letter-spacing:3px;color:#fff;text-shadow:2px 2px 0 #123a7a}
-#banner.show{opacity:1}
+#banner.show{opacity:1;visibility:visible}
 #banner.show #bannerMain{animation:bannerIn .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bannerIn{from{transform:scale(2.4) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(-1deg);opacity:1}}
 #goArrow{position:absolute;top:42%;right:14px;font-family:Bangers,Impact,sans-serif;font-size:54px;color:#7dff6a;text-shadow:3px 3px 0 #0c5a1e;animation:goBounce .45s infinite alternate}
 @keyframes goBounce{from{transform:translateX(0)}to{transform:translateX(16px)}}
-#toast{position:absolute;top:178px;left:50%;transform:translateX(-50%);background:rgba(3,6,16,.82);border:2px solid #7fd0ff;border-radius:8px;padding:7px 16px;font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;max-width:92vw;opacity:0;transition:opacity .2s}
-#toast.show{opacity:1}
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%)}
-#hurtFlash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,30,20,.55) 100%);opacity:0}
-#topBtns{position:absolute;top:110px;left:14px;display:flex;gap:7px;pointer-events:auto}
+#toast{position:absolute;top:calc(178px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(3,6,16,.82);border:2px solid #7fd0ff;border-radius:8px;padding:7px 16px;font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;max-width:92vw;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
+#toast.show{opacity:1;visibility:visible;transition:opacity .2s}
+#vignette{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%)}
+#hurtFlash{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,30,20,.55) 100%);opacity:0}
+#topBtns{position:absolute;top:calc(110px + env(safe-area-inset-top,0px));left:14px;display:flex;gap:7px;pointer-events:auto}
 .iconBtn{width:38px;height:38px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(8,12,20,.62);color:#fff;font-size:17px;font-weight:800;cursor:pointer;}
 .iconBtn:active{transform:scale(.93)}
 /* ---------- Overlays / menus ---------- */
-.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(5,8,24,.35),rgba(5,8,24,.72))}
-.panel{text-align:center;max-width:720px;width:100%;max-height:94dvh;overflow-y:auto;padding:10px 6px;scrollbar-width:none}
+.overlay{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(5,8,24,.35),rgba(5,8,24,.72))}
+.panel{text-align:center;max-width:720px;width:100%;min-width:0;max-height:calc(var(--app-h) - 24px);overflow-y:auto;padding:10px 6px;scrollbar-width:none}
 .panel::-webkit-scrollbar{display:none}
 #logoSmall{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;letter-spacing:9px;font-size:clamp(16px,3vw,23px);color:#cfe2f2;text-shadow:0 2px 8px #000}
 #logo{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;font-size:clamp(52px,10vw,104px);white-space:nowrap;line-height:.9;letter-spacing:5px;color:#f7ead0;text-shadow:0 3px 0 #8a1f16,0 10px 34px rgba(0,0,0,.85);margin:2px 0}
@@ -113,8 +121,8 @@ h2.screenTitle{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;f
 .statGrid{display:grid;grid-template-columns:1fr auto;gap:4px 26px;font-size:23px;font-weight:700;text-align:left;max-width:440px;margin:12px auto}
 .statGrid .v{color:#ffd94d;font-variant-numeric:tabular-nums;text-align:right}
 #rating{font-family:Bangers,Impact,sans-serif;font-size:96px;line-height:1;color:#7dff6a;text-shadow:4px 4px 0 #0c5a1e;transform:rotate(4deg)}
-.levelGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:620px;margin:12px auto}
-.levelBtn{font-family:Bangers,Impact,sans-serif;letter-spacing:1.5px;font-size:21px;line-height:1.15;color:#06203f;background:linear-gradient(180deg,#bfe3ff,#5aa7e8);border:3px solid #123a7a;border-radius:10px;padding:12px 8px;cursor:pointer;box-shadow:0 4px 0 #123a7a}
+.levelGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;width:100%;max-width:620px;min-width:0;margin:12px auto}
+.levelBtn{min-width:0;overflow-wrap:break-word;font-family:Bangers,Impact,sans-serif;letter-spacing:1.5px;font-size:21px;line-height:1.15;color:#06203f;background:linear-gradient(180deg,#bfe3ff,#5aa7e8);border:3px solid #123a7a;border-radius:10px;padding:12px 8px;cursor:pointer;box-shadow:0 4px 0 #123a7a}
 .levelBtn small{display:block;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px}
 .levelBtn:disabled{filter:grayscale(.9) brightness(.55);color:#dfe9f5;cursor:default}
 .setRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 0;font-size:20px;font-weight:700}
@@ -122,7 +130,7 @@ h2.screenTitle{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;f
 .setRow button{min-width:96px;font-family:Bangers,Impact,sans-serif;letter-spacing:2px;font-size:19px;border-radius:8px;border:2px solid #123a7a;background:#bfe3ff;color:#06203f;padding:6px 12px;cursor:pointer}
 .footNote{font-size:15px;color:#bcd6f2;font-weight:600;text-shadow:1px 1px 2px #000;margin-top:14px}
 /* ---------- Touch controls ---------- */
-#touch{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+#touch{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);z-index:6;pointer-events:none;display:none}
 body.touch.playing #touch{display:block}
 body.touch.playing #subtitle{bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -142,9 +150,9 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
   #jackPlate{min-width:min(188px,46vw)}
   #scorePlate{min-width:0}
   #btnSpecial{font-size:9.5px}#btnDodge{font-size:15px}
-  #topBtns{top:108px;left:10px}
-  #bossPlate{top:154px;width:min(520px,92vw)}
-  #stageLine{font-size:11px;white-space:normal;line-height:1.15}#toast{top:206px;font-size:16px}
+  #topBtns{top:calc(108px + env(safe-area-inset-top,0px));left:10px}
+  #bossPlate{top:calc(154px + env(safe-area-inset-top,0px));width:min(520px,92vw)}
+  #stageLine{font-size:11px;white-space:normal;line-height:1.15}#toast{top:calc(206px + env(safe-area-inset-top,0px));font-size:16px}
   #scorePlate{max-width:38vw}
   #subtitle .line{font-size:19px;padding:5px 12px}
   #subtitle.big .line{font-size:24px;padding:7px 16px}
@@ -155,7 +163,7 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
   .card{font-size:17px}
 }
 /* Title tableau: logo up top, Jack's face centre-frame, menu along the bottom */
-#menu{align-items:stretch;background:linear-gradient(180deg,rgba(4,6,12,.18),transparent 28%,transparent 58%,rgba(4,6,12,.58) 96%);padding:10px 22px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#menu{align-items:stretch;background:linear-gradient(180deg,rgba(4,6,12,.18),transparent 28%,transparent 58%,rgba(4,6,12,.58) 96%);padding:calc(10px + env(safe-area-inset-top,0px)) 22px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #menu .panel{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;max-width:min(760px,64vw);max-height:none;height:100%;overflow:visible;padding:0}
 #menu #logo{font-size:clamp(38px,5.3vw,70px);letter-spacing:3px}
 #menu #logoSub{font-size:clamp(14px,1.9vw,22px);letter-spacing:4px}
@@ -167,7 +175,7 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
 #menu .footNote{margin-top:10px;text-align:left;font-size:14px;color:#c8d4e2}
 @media (max-height:560px){#tagline{display:none}#logo{font-size:clamp(42px,11vh,72px)}}
 @media (max-width:640px){
-  #menu{padding:8px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #menu{padding:calc(8px + env(safe-area-inset-top,0px)) 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #menu .panel{max-width:none}
   #menu #logo{font-size:7.35vw;letter-spacing:.5px}
   #menu #logoSub{font-size:3.7vw;letter-spacing:2px}
@@ -180,7 +188,7 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
 }
 /* Phone landscape: short height, wide — compact everything, notch-safe */
 @media (orientation:landscape) and (max-height:560px){
-  #menu{padding:6px max(18px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(18px,env(safe-area-inset-left,0px))}
+  #menu{padding:calc(6px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(18px,env(safe-area-inset-left,0px))}
   #menu .panel{max-width:min(620px,62vw)}
   #menu #logo{font-size:clamp(32px,9vh,46px);letter-spacing:2px}
   #menu #logoSub{font-size:clamp(12px,3.4vh,16px);letter-spacing:3px}
@@ -189,15 +197,15 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
   #menu .menuBtns{margin-top:7px;gap:6px}
   #startBtn{font-size:24px;padding:6px 30px}
   #menu .bigBtn.alt{font-size:16px;padding:5px 14px}
-  #hudTop{padding:6px max(14px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px))}
+  #hudTop{padding:calc(6px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px))}
   #jackName{font-size:19px}#score{font-size:25px}
   #jackPlate{min-width:min(240px,38vw)}
   #stageLine{font-size:13px}#objective{font-size:13px;max-width:36vw}
-  #topBtns{top:98px;left:max(14px,env(safe-area-inset-left,0px))}
+  #topBtns{top:calc(98px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px))}
   .iconBtn{width:34px;height:34px}
   #combo{top:12%}#comboNum{font-size:44px}#comboWord{font-size:18px}
-  #toast{top:150px;font-size:16px}
-  #bossPlate{top:92px;width:min(480px,52vw)}
+  #toast{top:calc(150px + env(safe-area-inset-top,0px));font-size:16px}
+  #bossPlate{top:calc(92px + env(safe-area-inset-top,0px));width:min(480px,52vw)}
   body.touch.playing #subtitle{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.touch.playing #prompt{bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #subtitle .line{font-size:19px;padding:4px 14px}
@@ -211,7 +219,7 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
   #btnSpecial{right:calc(166px + env(safe-area-inset-right,0px));width:56px;height:56px;bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   h2.screenTitle{font-size:clamp(30px,9vh,44px)}
   .card{font-size:16px;line-height:1.35;padding:10px 16px}
-  .panel{max-height:96dvh}
+  .panel{max-height:calc(var(--app-h) - 16px)}
   #rating{font-size:64px}
 }
 @media (prefers-reduced-motion:reduce){#promptText,#goArrow,#demoFill.full{animation:none}}
@@ -257,6 +265,13 @@ h2.screenTitle{font-size:clamp(34px,8vw,68px);line-height:1.02;overflow-wrap:bre
   .card td:first-child{white-space:normal;width:34%}
   #jackPlate{max-width:52vw}#scorePlate{max-width:42vw}
   #stageLine,#objective{max-width:40vw}
+}
+@media (orientation:portrait) and (max-width:640px){
+  /* 2 columns x 4 rows: the auto-fit 150px minimum forced a third
+     column that cropped off the right edge in portrait */
+  .levelGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .levelBtn{font-size:19px;padding:10px 6px}
+  .levelBtn small{font-size:13px}
 }
 @media (orientation:landscape) and (max-height:560px){
   h2.screenTitle{font-size:clamp(28px,9vh,44px)}
@@ -541,6 +556,31 @@ var renderer,scene,camera,sunLight,hemiLight,fillLight,rimLight,titleLight,title
 var shakeAmt=0,shakeEnabled=!reducedMotion,qualityHigh=true;
 var isCoarse=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);
 var SOFTWARE_GL=false;
+var appW=window.innerWidth,appH=window.innerHeight;
+function measureAppSize(){
+  var w=window.innerWidth,h=window.innerHeight;
+  var vv=window.visualViewport;
+  if(vv){w=Math.max(w,Math.round(vv.width));h=Math.max(h,Math.round(vv.height));}
+  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+    window.navigator.standalone===true||
+    (window.matchMedia&&window.matchMedia("(display-mode: fullscreen)").matches);
+  if(standalone&&window.screen){
+    /* Home-Screen portrait: layout height comes up short of the
+       physical screen (black block at the bottom, HUD under the
+       status bar). Trust the screen size when it is only a little
+       larger than the reported viewport — the guard keeps iPad
+       split-screen (screen far larger than the window) honest. */
+    var portrait=h>=w;
+    var sw=portrait?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+    var sh=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+    if(sw>w&&sw<w*1.25)w=sw;
+    if(sh>h&&sh<h*1.25)h=sh;
+  }
+  appW=w;appH=h;
+  document.documentElement.style.setProperty("--app-w",w+"px");
+  document.documentElement.style.setProperty("--app-h",h+"px");
+  return {w:w,h:h};
+}
 function initThree(){
   try{ /* pre-detect software GL so audit/headless loads stay fast;
            real GPUs keep full AA, shadows, env and bump */
@@ -553,7 +593,7 @@ function initThree(){
   if(SOFTWARE_GL)qualityHigh=false;
   renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL,powerPreference:"high-performance"});
   renderer.setPixelRatio(SOFTWARE_GL?.68:Math.min(window.devicePixelRatio||1,qualityHigh?(isCoarse?1.2:1.35):1.0));
-  renderer.setSize(window.innerWidth,window.innerHeight);
+  var appSize0=measureAppSize();renderer.setSize(appSize0.w,appSize0.h);
   renderer.shadowMap.enabled=!SOFTWARE_GL;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -568,7 +608,7 @@ function initThree(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x141c3d);
   scene.fog=new THREE.Fog(0x141c3d,34,95);
-  camera=new THREE.PerspectiveCamera(52,window.innerWidth/window.innerHeight,.1,220);
+  camera=new THREE.PerspectiveCamera(52,appW/appH,.1,220);
   camera.position.set(-34,3,10);
   hemiLight=new THREE.HemisphereLight(0xc4d8ee,0x4a3a2c,.8);scene.add(hemiLight);
   fillLight=new THREE.DirectionalLight(0xbdd2ea,.55);fillLight.position.set(18,10,22);scene.add(fillLight);
@@ -627,17 +667,25 @@ function initThree(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
   fxGroup=new THREE.Group();scene.add(fxGroup);
   function fitViewport(){
-    var w=window.innerWidth,h=window.innerHeight;
-    if(!w||!h)return;
-    camera.aspect=w/h;camera.updateProjectionMatrix();
-    renderer.setSize(w,h);
+    var size=measureAppSize();
+    if(!size.w||!size.h)return;
+    camera.aspect=size.w/size.h;camera.updateProjectionMatrix();
+    renderer.setSize(size.w,size.h);
   }
-  window.addEventListener("resize",fitViewport);
-  window.addEventListener("orientationchange",function(){
-    fitViewport();setTimeout(fitViewport,60);setTimeout(fitViewport,300);
-  });
-  if(window.visualViewport)window.visualViewport.addEventListener("resize",fitViewport);
-  fitViewport();
+  function fitViewportSoon(){
+    fitViewport();setTimeout(fitViewport,60);
+    setTimeout(fitViewport,300);setTimeout(fitViewport,800);
+  }
+  window.addEventListener("resize",fitViewportSoon);
+  window.addEventListener("orientationchange",fitViewportSoon);
+  window.addEventListener("pageshow",fitViewportSoon);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)fitViewportSoon();});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",fitViewportSoon);
+    window.visualViewport.addEventListener("scroll",fitViewport);
+  }
+  fitViewportSoon();
 }
 /* ================= TEXTURE HELPERS ================= */
 function canvasTex(w,h,draw){
@@ -5065,7 +5113,8 @@ function buildStage(idx){
     var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,5),[side,side,M(0x2a2e36,.95),side,front,side]);
     b.position.set(x,h/2,-10.6);b.castShadow=true;b.receiveShadow=false;worldGroup.add(b);
     box(w+.5,.4,5.5,M(0x2a2e36,.9),x,h+.18,-10.6,worldGroup); /* parapet */
-    box(w+.3,.22,.5,M(0x3a3f4a,.85),x,3.62,-7.95,worldGroup);  /* shopfront ledge */
+    var ledge=box(w+.3,.30,.58,M(0x3a3f4a,.85),x,3.62,-7.90,worldGroup); /* shopfront ledge */
+    ledge.castShadow=false; /* thin full-width caster: its shadow strip shimmered/flickered at level start */
     if(!isHero&&Math.random()<.8){ /* rooftop clutter */
       box(rand(.8,1.6),rand(.5,.9),rand(.8,1.4),M(0x8a8e96,.7,.3),x+rand(-2.5,2.5),h+.65,-10.8,worldGroup);
       cyl(.09,.09,rand(.8,1.6),M(0x6a6e76,.6,.4),x+rand(-3,3),h+.8,-10.2,worldGroup,8);
@@ -6943,6 +6992,16 @@ function startStage(idx){
     G.spawnTimer=.35;
     queueWave();
   }
+  /* snap the camera to gameplay framing: lerping in from the menu
+     close-up (or the far end of the previous stage) swept the whole
+     street past in half a second and thin geometry — the shopfront
+     ledge strip under the HUD — flickered through the move */
+  camLead=0;
+  camX=clamp(player.x,-38.5,38.5);
+  camY=appW<appH?3.95:(appH<560?3.05:3.45);
+  camZ=player.z+(appW<appH?6.7:(appH<560?5.7:6.2));
+  camLX=clamp(player.x,-39,39);camLZ=player.z*.62-.35;
+  if(camera){camera.position.set(camX,camY,camZ);camera.lookAt(camLX,1.12,camLZ);}
   try{renderer.compile(scene,camera);}catch(e){}
   updateHUD(true);
 }
@@ -7184,6 +7243,7 @@ function updateHUD(force){
   setText("lives",hearts?" "+hearts:"");
   var showCombo=G.combo>=2&&G.comboTimer>0;
   $("combo").style.opacity=showCombo?1:0;
+  $("combo").style.visibility=showCombo?"visible":"hidden";
   if(showCombo){
     setText("comboNum",String(G.combo));
     setText("comboWord",G.combo>=30?"SUCCULENT!!":G.combo>=18?"MANIFEST!":G.combo>=10?"DEMOCRACY!":"HITS!");
@@ -7297,12 +7357,12 @@ function updateEnvironment(dt){
 var camX=-34,camY=3,camZ=10,fovKick=0,camLead=0,camLX=-34,camLZ=.35;
 function updateCamera(dt){
   var tx,ty,tz,lx,ly,lz=.35;
-  var portrait=window.innerWidth<window.innerHeight;
+  var portrait=appW<appH;
   var targetFov=52;
   if(G.mode==="menu"){
     /* news-camera framing: Jack's face/upper body dominant, officers at
        both arms, red sedan hood/roof across the lower foreground */
-    var shortLand=!portrait&&window.innerHeight<560;
+    var shortLand=!portrait&&appH<560;
     tx=-34.10+Math.sin(G.time*.22)*.09;
     ty=portrait?2.02:shortLand?2.16:2.26+Math.sin(G.time*.38)*.03;
     tz=portrait?3.08:shortLand?3.62:3.30;
@@ -7320,7 +7380,7 @@ function updateCamera(dt){
     var leadTarget=player?Math.sin(player.face)*1.0+(player.vx||0)*.10:0;
     camLead=lerp(camLead,leadTarget,1-Math.exp(-dt*3.2));
     var push=G.headlock?.8:0;
-    var shortLand=!portrait&&window.innerHeight<560;
+    var shortLand=!portrait&&appH<560;
     /* zoomed in: everybody bigger, camera following Jack. A gentle
        pullback when the swarm closes in keeps the pile readable. */
     var nearN=0;
@@ -7786,7 +7846,7 @@ function initWebGPU(){
     GPU.device=device;GPU.errors=0;GPU.failReason="";
     var canvas=GPU.canvas||document.createElement("canvas");
     canvas.id="gpuCanvas";
-    canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none";
+    canvas.style.cssText="position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);pointer-events:none;z-index:1;display:none";
     if(!canvas.parentNode)document.getElementById("game").appendChild(canvas);
     GPU.canvas=canvas;GPU.tex=null;GPU.frames=0;
     GPU.ctx=canvas.getContext("webgpu");
