@@ -5395,7 +5395,7 @@ var G={
   score:0,stageStartScore:0,combo:0,comboTimer:0,bestCombo:0,stageBestCombo:0,
   kos:0,stageKOs:0,foodEaten:0,stageFood:0,stageTime:0,totalTime:0,
   lives:3,maxUnlocked:0,hitStop:0,slowMo:0,time:0,talkTimer:0,
-  headlock:null,grabbing:null,carrying:null,pendingThrow:null,attackTokens:0,grabCount:0,
+  headlock:null,grabbing:null,carrying:null,pendingThrow:null,attackTokens:0,grabCount:0,carryDenyT:-9,
   democracy:0,arrest:0,strengthTimer:0,democracyMode:0,
   seenTypes:{},tutorialStep:0,endingTimer:0,bossRef:null,bossSpawned:false,bossDefeated:false,returnTo:"menu"
 };
@@ -6148,6 +6148,18 @@ function pressAction(action){
       return;
     }
     if(action==="dodge"){throwGrabbed(-Math.sin(player.face),-Math.cos(player.face));return;}
+    return;
+  }
+  if(G.carrying&&action==="dodge"){
+    /* hands full overhead: no dodge roll (or judo reversal) until the
+       item is thrown — rolling with a bin overhead looks silly.
+       Subtle denied cue, throttled so mashing Shift/DODGE can't spam it;
+       movement, jump and grab-again throw are untouched. */
+    if(G.time-G.carryDenyT>.9){
+      G.carryDenyT=G.time;
+      floater("HANDS FULL!","#ffd94d",player.x,3.15,player.z,false);
+      AudioSys.tone(160,.12,"square",.08,110);
+    }
     return;
   }
   if(G.carrying&&(action==="grab"||action==="light"||action==="heavy")){
