@@ -37,8 +37,13 @@ canvas{display:block}
 /* ---------- HUD ---------- */
 #hud{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);pointer-events:none;z-index:5}
 #hudTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;gap:10px;background:linear-gradient(180deg,rgba(4,8,20,.72),transparent)}
-#jackPlate{min-width:min(292px,42vw);background:linear-gradient(160deg,rgba(10,16,30,.55),rgba(10,16,30,.18));border:1px solid rgba(255,217,140,.28);border-radius:8px;padding:7px 10px 9px;backdrop-filter:blur(3px)}
-#scorePlate{background:linear-gradient(200deg,rgba(10,16,30,.5),rgba(10,16,30,.14));border:1px solid rgba(170,200,230,.24);border-radius:8px;padding:6px 10px 8px;backdrop-filter:blur(3px)}
+/* No backdrop-filter on HUD plates: over the live WebGL/WebGPU canvas
+   it bled the plate's gold border into a flickering 1-2px strip just
+   under the plate (plate-width, warm gray, pole showing through) and
+   repainted in blocky stale tiles at level start. The translucent
+   gradient alone reads the same. */
+#jackPlate{min-width:min(292px,42vw);background:linear-gradient(160deg,rgba(10,16,30,.68),rgba(10,16,30,.34));border:1px solid rgba(255,217,140,.28);border-radius:8px;padding:7px 10px 9px}
+#scorePlate{background:linear-gradient(200deg,rgba(10,16,30,.62),rgba(10,16,30,.30));border:1px solid rgba(170,200,230,.24);border-radius:8px;padding:6px 10px 8px}
 #jackName{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;font-size:27px;letter-spacing:2.5px;color:#f5e9c8;text-shadow:0 2px 8px rgba(0,0,0,.8);line-height:1}
 #lives{font-size:15px;font-weight:700;letter-spacing:1px;color:#cfe6ff}
 .barWrap{margin-top:4px;background:rgba(5,8,14,.62);border:1px solid rgba(255,255,255,.55);border-radius:3px;height:14px;position:relative;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.65),0 1px 4px rgba(0,0,0,.4)}
@@ -63,7 +68,7 @@ canvas{display:block}
 #comboWord{font-family:Bangers,Impact,sans-serif;font-size:24px;letter-spacing:3px;color:#fff;text-shadow:2px 2px 0 #123a7a}
 #combo.pop #comboNum{animation:pop .18s ease}
 @keyframes pop{50%{transform:scale(1.25) rotate(-3deg)}}
-#bossPlate{position:absolute;left:50%;transform:translateX(-50%);top:calc(116px + env(safe-area-inset-top,0px));width:min(560px,72vw);text-align:center;background:linear-gradient(180deg,rgba(20,6,6,.55),rgba(20,6,6,.18));border:1px solid rgba(255,120,100,.4);border-radius:8px;padding:4px 14px 8px;backdrop-filter:blur(3px)}
+#bossPlate{position:absolute;left:50%;transform:translateX(-50%);top:calc(116px + env(safe-area-inset-top,0px));width:min(560px,72vw);text-align:center;background:linear-gradient(180deg,rgba(20,6,6,.68),rgba(20,6,6,.34));border:1px solid rgba(255,120,100,.4);border-radius:8px;padding:4px 14px 8px}
 #bossName{font-family:Bangers,Impact,sans-serif;font-size:26px;letter-spacing:3px;color:#ff5b4d;text-shadow:2px 2px 0 #000}
 #bossBar{height:14px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:4px;overflow:hidden;transform:skewX(-12deg)}
 #bossFill{height:100%;background:linear-gradient(90deg,#e33,#ff9a3d);width:100%;transition:width .2s}
@@ -71,7 +76,7 @@ canvas{display:block}
 #subtitle .who{display:inline-block;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;letter-spacing:4px;color:#1c1206;background:linear-gradient(180deg,#ffd98a,#e8a83d);border-radius:4px 4px 0 0;padding:1px 14px 0;font-size:16px;text-shadow:none;box-shadow:0 2px 10px rgba(0,0,0,.55)}
 #subtitle.commander .who{background:linear-gradient(180deg,#ff8a7a,#c23a2e);color:#fff}
 #subtitle.officer .who{background:linear-gradient(180deg,#a8d4f2,#4a7ab0);color:#0a1a2e}
-#subtitle .line{display:inline-block;background:linear-gradient(180deg,rgba(12,14,22,.88),rgba(5,7,12,.86));border:1px solid rgba(255,217,140,.55);border-radius:8px;padding:7px 20px;font-size:clamp(21px,3.4vw,32px);font-weight:700;letter-spacing:.5px;text-shadow:1px 1px 2px #000;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(3px)}
+#subtitle .line{display:inline-block;background:linear-gradient(180deg,rgba(12,14,22,.88),rgba(5,7,12,.86));border:1px solid rgba(255,217,140,.55);border-radius:8px;padding:7px 20px;font-size:clamp(21px,3.4vw,32px);font-weight:700;letter-spacing:.5px;text-shadow:1px 1px 2px #000;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
 #subtitle.show{opacity:1}
 #subtitle.big .line{font-size:clamp(29px,5.2vw,48px);border-color:rgba(255,217,140,.95);padding:10px 28px;box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 26px rgba(255,180,60,.22)}
 #subtitle.show .line{animation:subIn .24s cubic-bezier(.2,1.5,.4,1)}
@@ -591,7 +596,14 @@ function initThree(){
       SOFTWARE_GL=/swiftshader|llvmpipe|software/i.test(rn0);}
   }catch(e){}
   if(SOFTWARE_GL)qualityHigh=false;
-  renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL,powerPreference:"high-performance"});
+  /* preserveDrawingBuffer: the WebGPU grade pass copies this canvas
+     every frame (copyExternalImageToTexture). Without it the buffer
+     may be cleared/reused before the copy lands, which showed up as
+     flickering stale/blocky tiles at level start when compile jank
+     stretched frame times. The copy already forces the buffer to be
+     readable; preserving it makes that read well-defined. */
+  renderer=new THREE.WebGLRenderer({antialias:!SOFTWARE_GL,powerPreference:"high-performance",
+    preserveDrawingBuffer:true});
   renderer.setPixelRatio(SOFTWARE_GL?.68:Math.min(window.devicePixelRatio||1,qualityHigh?(isCoarse?1.2:1.35):1.0));
   var appSize0=measureAppSize();renderer.setSize(appSize0.w,appSize0.h);
   renderer.shadowMap.enabled=!SOFTWARE_GL;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -617,10 +629,10 @@ function initThree(){
   sunLight.position.set(-20,26,14);sunLight.castShadow=true;
   var coarse=window.matchMedia&&window.matchMedia("(pointer: coarse)").matches;
   sunLight.shadow.mapSize.set(coarse?1024:1536,coarse?1024:1536);
-  sunLight.shadow.radius=4;sunLight.shadow.normalBias=.02;
+  sunLight.shadow.radius=4;sunLight.shadow.normalBias=.04;
   sunLight.shadow.camera.left=-26;sunLight.shadow.camera.right=26;
   sunLight.shadow.camera.top=22;sunLight.shadow.camera.bottom=-22;
-  sunLight.shadow.camera.near=2;sunLight.shadow.camera.far=80;sunLight.shadow.bias=-0.0006;
+  sunLight.shadow.camera.near=2;sunLight.shadow.camera.far=80;sunLight.shadow.bias=-0.0003;
   scene.add(sunLight);scene.add(sunLight.target);
   /* warm news-camera key + cool hair rim for the title tableau:
      Jack's flushed face, gray hair and the red paint must read */
@@ -693,7 +705,10 @@ function canvasTex(w,h,draw){
   draw(c.getContext("2d"),w,h);
   var t=new THREE.CanvasTexture(c);
   if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=4;return t;
+  /* facades are seen at a glancing angle down the street: low
+     anisotropy made shopfront windows break into blocky/dithered
+     patches that flickered as the camera settled at level start */
+  t.anisotropy=8;return t;
 }
 var texCache={};
 function checkerTex(){
@@ -5108,7 +5123,7 @@ function buildStage(idx){
     var facMap=facadeTex(base,isHero?null:sign[0],sign[1],sign[2],st.night?.62:.25);
     if(facMap.anisotropy!==8){facMap.anisotropy=8;facMap.needsUpdate=true;}
     var front=SOFTWARE_GL?new THREE.MeshLambertMaterial({map:facMap})
-      :new THREE.MeshStandardMaterial({map:facMap,roughness:.86,bumpMap:facMap,bumpScale:.35});
+      :new THREE.MeshStandardMaterial({map:facMap,roughness:.86,bumpMap:facMap,bumpScale:.16});
     var side=M(new THREE.Color(base).multiplyScalar(.72).getHex(),.92);
     var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,5),[side,side,M(0x2a2e36,.95),side,front,side]);
     b.position.set(x,h/2,-10.6);b.castShadow=true;b.receiveShadow=false;worldGroup.add(b);
@@ -5133,18 +5148,24 @@ function buildStage(idx){
       var doorGlass=new THREE.MeshStandardMaterial({color:0x9fc4d4,roughness:.06,metalness:.5,
         transparent:true,opacity:.22,depthWrite:false});
       doorGlass.envMapIntensity=1.9;if(envTex)doorGlass.envMap=envTex;
-      var glassMesh=box(9.6,3.7,.06,doorGlass,x,1.88,-7.94,worldGroup);
+      var glassMesh=box(9.6,3.7,.06,doorGlass,x,1.88,-7.92,worldGroup);
       glassMesh.renderOrder=2;glassMesh.castShadow=false;
-      /* reflection streaks floating on the glass, in front of the room */
+      /* reflection streaks floating on the glass, in front of the room.
+         Keep clear depth steps between interior/glass/mullions/streaks:
+         the old 2-3cm spacing shimmered at glancing angles. */
       var streaks=new THREE.Mesh(new THREE.PlaneGeometry(9.6,3.7),
         new THREE.MeshBasicMaterial({map:glassStreakTex(),transparent:true,
           opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));
-      streaks.position.set(x,1.88,-7.90);streaks.renderOrder=3;
+      streaks.position.set(x,1.88,-7.84);streaks.renderOrder=3;
       worldGroup.add(streaks);
-      for(var mull=-4;mull<=4;mull++)
-        box(.09,3.7,.10,M(0x2a2018,.5,.3),x+mull*1.2,1.88,-7.93,worldGroup);
-      box(9.9,.14,.14,M(0xc8a84a,.35,.65),x,3.76,-7.93,worldGroup);
-      box(9.9,.14,.14,M(0xc8a84a,.35,.65),x,.06,-7.93,worldGroup);
+      for(var mull=-4;mull<=4;mull++){
+        var mullMesh=box(.09,3.7,.10,M(0x2a2018,.5,.3),x+mull*1.2,1.88,-7.88,worldGroup);
+        mullMesh.castShadow=false;
+      }
+      /* thin full-width brass trim: no shadow casting (its shadow was
+         a flickering strip), slightly deeper section */
+      box(9.9,.16,.18,M(0xc8a84a,.35,.65),x,3.76,-7.90,worldGroup).castShadow=false;
+      box(9.9,.16,.18,M(0xc8a84a,.35,.65),x,.06,-7.90,worldGroup).castShadow=false;
       [-1.2,1.2].forEach(function(dx){cyl(.032,.032,.95,M(0xd8b34a,.3,.75),x+dx*.45,1.72,-7.88,worldGroup,8);});
       [-5.15,5.15].forEach(function(dx){
         addSolid(x+dx,-7.9,.36,.36,0,4.4,"post");
@@ -5160,8 +5181,9 @@ function buildStage(idx){
       }
       /* tiled awning roof */
       var awn=box(12.4,.16,2.6,M((idx===0||st.market)?0x8a2a20:0x2a3a5e,.8),x,4.55,-7.1,worldGroup);
-      awn.rotation.x=.30;
-      box(12.4,.10,.18,M(0xc8a84a,.45,.4),x,4.22,-5.92,worldGroup); /* awning trim */
+      awn.rotation.x=.30;awn.castShadow=false;
+      /* awning trim: thin full-width bar, no shadow casting */
+      box(12.4,.14,.20,M(0xc8a84a,.45,.4),x,4.22,-5.92,worldGroup).castShadow=false;
       if(idx===0||idx===3||st.market){
         lanternString(x-6,x+6,4.15,-6.1);
         lanternString(x-5,x+5,3.55,-5.6);
@@ -7001,7 +7023,13 @@ function startStage(idx){
   camY=appW<appH?3.95:(appH<560?3.05:3.45);
   camZ=player.z+(appW<appH?6.7:(appH<560?5.7:6.2));
   camLX=clamp(player.x,-39,39);camLZ=player.z*.62-.35;
-  if(camera){camera.position.set(camX,camY,camZ);camera.lookAt(camLX,1.12,camLZ);}
+  if(camera){
+    /* snap FOV too: position alone still left a half-second zoom
+       sweep from the menu FOV (46/52) to gameplay (44), and thin
+       shopfront trim/ledge geometry shimmered through that move */
+    camera.fov=appW<appH?46:44;fovKick=0;camera.updateProjectionMatrix();
+    camera.position.set(camX,camY,camZ);camera.lookAt(camLX,1.12,camLZ);
+  }
   try{renderer.compile(scene,camera);}catch(e){}
   updateHUD(true);
 }
