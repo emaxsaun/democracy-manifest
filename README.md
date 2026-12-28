@@ -12,12 +12,6 @@ Open `index.html` in a modern browser, or deploy this repository as a static sit
 
 No build step, backend, database, or external assets are required. The game is contained in the single `index.html` file.
 
-## Deploy
-
-### GitHub Pages
-
-Enable GitHub Pages for this repository and publish from the root of the main branch.
-
 ## Controls
 
 ### Desktop
