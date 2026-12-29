@@ -431,7 +431,7 @@ h2.screenTitle{font-size:clamp(34px,8vw,68px);line-height:1.02;overflow-wrap:bre
     <div class="card">
       <p>An affectionate fictional parody and tribute to <b>Jack Karlson</b> (d. August 2024), whose October 1991 arrest outside the China Sea Restaurant in Brisbane's Fortitude Valley became the legendary <b>Democracy Manifest</b> video. Karlson maintained it was mistaken identity; this game is a silly invention, not a retelling.</p>
       <p>The recording joined the National Film and Sound Archive's <i>Sounds of Australia</i> collection in 2026 — a genuine piece of Australian internet history.</p>
-      <p>Character models are built from the <b>MakeHuman</b> human base mesh, skins, hair and clothing assets, released under <b>CC0 1.0</b> (public domain) by Data Collection AB, Joel Palmius and Jonas Hauquier, with community asset packs by Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront and wdg; rigged and customized with <b>Ara 3D Gen</b> (MIT). Music, sounds, environment and code are original. No broadcast footage or audio is used, and nothing here implies endorsement by Karlson's family, Queensland Police, or any broadcaster.</p>
+      <p>Character models are built from the <b>MakeHuman</b> human base mesh, skins, hair and clothing assets, released under <b>CC0 1.0</b> (public domain) by Data Collection AB, Joel Palmius and Jonas Hauquier, with community asset packs by Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront and wdg; rigged and customized with <b>Ara 3D Gen</b> (MIT). Music, environment and code are original. Three brief excerpts of the original broadcast audio — courtesy of the Seven Network / NFSA <i>Sounds of Australia</i> — are used as an unofficial parody tribute; nothing here implies endorsement by Karlson's family, Queensland Police, the Seven Network, or the NFSA.</p>
       <p>Read more: <a href="https://en.wikipedia.org/wiki/Democracy_Manifest" target="_blank" rel="noopener">Wikipedia</a> · <a href="https://www.nfsa.gov.au/stories/articles/democracy-manifest-anatomy-of-a-viral-moment" target="_blank" rel="noopener">NFSA</a></p>
       <p><b>Ta-ta and farewell!</b></p>
     </div>
@@ -507,18 +507,114 @@ var angleLerp=function(a,b,t){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;
 var easeOut=function(t){return 1-Math.pow(1-t,3);};
 var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ================= AUDIO (all synthesized, original) ================= */
+/* ================= AUDIO =================
+   Music and effects are synthesized and original. The three voice
+   drops are brief excerpts of Jack Karlson's actual 1991 broadcast
+   audio (see Credits): "Ta-ta and farewell" at stage clear, the
+   "democracy manifest" fragment on the Manifest move, and the
+   "succulent Chinese meal" fragment as he sits down at the end.
+   They are fetched immediately, decoded once the context unlocks on
+   the first user gesture, played through the same context (so the
+   mobile/desktop unlock covers them), duck the music briefly, and
+   follow the mute button and the sound-effects volume. */
 var AudioSys={
-  ctx:null,musicGain:null,sfxGain:null,muted:false,musicVol:.55,sfxVol:.85,step:0,nextStep:0,
+  ctx:null,musicGain:null,sfxGain:null,voiceGain:null,muted:false,musicVol:.55,sfxVol:.85,step:0,nextStep:0,
+  duck:1,voiceSource:null,voiceToken:0,voiceBusyUntil:0,voiceLastAt:{},
+  voices:{
+    tata:{url:"assets/jack-ta-ta-and-farewell.mp3",data:null,buffer:null,loading:false},
+    manifest:{url:"assets/jack-democracy-manifest.mp3",data:null,buffer:null,loading:false},
+    succulent:{url:"assets/jack-succulent-chinese-meal.mp3",data:null,buffer:null,loading:false}
+  },
+  preloadVoices:function(){
+    if(!window.fetch)return;
+    var self=this;
+    Object.keys(this.voices).forEach(function(name){
+      var v=self.voices[name];
+      if(v.data||v.buffer||v.loading)return;
+      v.loading=true;
+      fetch(v.url).then(function(r){
+        if(!r.ok)throw new Error(r.status);
+        return r.arrayBuffer();
+      }).then(function(buf){
+        v.data=buf;v.loading=false;self.decodeVoice(name);
+      }).catch(function(){v.loading=false;});
+    });
+  },
+  decodeVoice:function(name){
+    var v=this.voices[name];
+    if(!this.ctx||!v||!v.data||v.buffer)return;
+    var self=this;
+    try{
+      var p=this.ctx.decodeAudioData(v.data.slice(0),function(buffer){
+        v.buffer=buffer;v.data=null;
+      },function(){});
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  },
+  applyGains:function(){
+    if(!this.ctx)return;
+    this.musicGain.gain.value=this.muted?0:this.musicVol*.5*this.duck;
+    this.sfxGain.gain.value=this.muted?0:this.sfxVol;
+    if(this.voiceGain)this.voiceGain.gain.value=this.muted?0:Math.min(1,this.sfxVol*1.15);
+  },
   init:function(){
     if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return;}
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     this.ctx=new AC();
-    this.musicGain=this.ctx.createGain();this.musicGain.gain.value=this.muted?0:this.musicVol*.5;this.musicGain.connect(this.ctx.destination);
-    this.sfxGain=this.ctx.createGain();this.sfxGain.gain.value=this.muted?0:this.sfxVol;this.sfxGain.connect(this.ctx.destination);
+    this.musicGain=this.ctx.createGain();this.musicGain.connect(this.ctx.destination);
+    this.sfxGain=this.ctx.createGain();this.sfxGain.connect(this.ctx.destination);
+    this.voiceGain=this.ctx.createGain();this.voiceGain.connect(this.ctx.destination);
+    this.applyGains();
     this.nextStep=this.ctx.currentTime+.1;
+    var self=this;
+    Object.keys(this.voices).forEach(function(name){self.decodeVoice(name);});
+    this.preloadVoices();
   },
-  setMuted:function(m){this.muted=m;if(!this.ctx)return;this.musicGain.gain.value=m?0:this.musicVol*.5;this.sfxGain.gain.value=m?0:this.sfxVol;},
+  setMuted:function(m){this.muted=m;this.applyGains();},
+  /* Play one authentic drop. A drop already speaking is never talked
+     over, except by a priority moment (stage clear / the meal), and
+     the Manifest fragment cannot retrigger-spam. Music ducks to a
+     whisper underneath and swells back as the line ends. */
+  playVoice:function(name,priority){
+    if(!this.ctx||this.muted)return false;
+    if(this.ctx.state==="suspended")this.ctx.resume();
+    var v=this.voices[name];
+    if(!v)return false;
+    if(!v.buffer){this.preloadVoices();this.decodeVoice(name);return false;}
+    var now=this.ctx.currentTime;
+    if(now<this.voiceBusyUntil&&!priority)return false;
+    if(name==="manifest"&&now-(this.voiceLastAt[name]||-99)<3.5)return false;
+    if(this.voiceSource){
+      try{this.voiceSource.onended=null;this.voiceSource.stop();}catch(e){}
+      this.voiceSource=null;
+    }
+    var token=++this.voiceToken;
+    var src=this.ctx.createBufferSource();
+    src.buffer=v.buffer;src.connect(this.voiceGain);
+    this.voiceSource=src;
+    this.voiceLastAt[name]=now;
+    this.voiceBusyUntil=now+v.buffer.duration;
+    var self=this;
+    this.duck=.16;
+    this.musicGain.gain.cancelScheduledValues(now);
+    this.musicGain.gain.setValueAtTime(this.musicGain.gain.value,now);
+    this.musicGain.gain.linearRampToValueAtTime(
+      this.muted?0:this.musicVol*.5*this.duck,now+.07);
+    var restore=function(){
+      if(token!==self.voiceToken)return;
+      self.voiceSource=null;self.duck=1;
+      if(!self.ctx)return;
+      var t=self.ctx.currentTime;
+      self.musicGain.gain.cancelScheduledValues(t);
+      self.musicGain.gain.setValueAtTime(self.musicGain.gain.value,t);
+      self.musicGain.gain.linearRampToValueAtTime(
+        self.muted?0:self.musicVol*.5,t+.35);
+    };
+    src.onended=restore;
+    setTimeout(restore,(v.buffer.duration+.6)*1000);
+    src.start();
+    return true;
+  },
   tone:function(freq,dur,type,vol,slideTo,dest,when){
     if(!this.ctx)return;var t=when||this.ctx.currentTime;
     var o=this.ctx.createOscillator(),g=this.ctx.createGain();
@@ -593,6 +689,7 @@ var AudioSys={
     src.connect(f);f.connect(g);g.connect(this.musicGain);src.start(t);
   }
 };
+AudioSys.preloadVoices(); /* fetch the three drops now; decode on unlock */
 /* ================= THREE SETUP ================= */
 var renderer,scene,camera,sunLight,hemiLight,fillLight,rimLight,titleLight,titleRimLight,worldGroup,fxGroup,skyDome,envTex=null;
 var shakeAmt=0,shakeEnabled=!reducedMotion,qualityHigh=true;
@@ -6254,6 +6351,7 @@ function doSpecial(){
   player.anim=G.carrying?"specialCarry":"special";player.animT=0;
   player.invuln=1.2;player.vx=player.vz=0;
   say(QUOTES.special[0],"JACK",3.2,true);
+  AudioSys.playVoice("manifest"); /* just the fragment, in his real voice */
   banner("BLAM! DEMOCRACY MANIFEST!","",1.5);
   floater("BLAM!","#ffd98a",player.x,3.4,player.z,true);
   shockwave(player.x,player.z,0xffd98a,9);
@@ -7365,7 +7463,8 @@ function checkWaveClear(){
     hideWallPrompt();
     pendingClear=1.6;
     player.state="celebrate";player.stateT=0;
-    sayRandom(["Ta-ta and farewell.","Gentlemen, this is democracy manifest!"],"JACK",true,true);
+    say("Ta-ta and farewell.","JACK",2.6,true);
+    AudioSys.playVoice("tata",true); /* stage-clear signature, real voice */
     AudioSys.fanfare();
     burst(player.x,2,player.z,0xffd94d,44,6,6,6);
   }
@@ -7414,11 +7513,10 @@ function gameOver(reason){
   AudioSys.siren();
 }
 function startEnding(){
-  G.mode="ending";G.endingTimer=0;
+  G.mode="ending";G.endingTimer=0;G.endingVoiceDone=false;
   player.state="celebrate";player.stateT=0;
   player.x=mealTablePos.x-1.85;player.z=mealTablePos.z+.1;
-  player.face=Math.PI/2; /* face the meal */
-  say("Ta-ta and farewell.","JACK",3.4,true);
+  player.face=Math.PI/2; /* face the meal; he sits, then the line lands */
   banner("THE SUCCULENT CHINESE MEAL","Democracy, manifest at last.",3);
   AudioSys.fanfare();
   burst(mealTablePos.x,1.8,mealTablePos.z,0xffd94d,50,5,6,5);
@@ -7815,6 +7913,13 @@ function frame(now){
         }
         if(G.mode==="ending"){
           G.endingTimer+=rawDt;
+          if(!G.endingVoiceDone&&G.endingTimer>=.4){
+            /* settled into the chair, steam rising: the payoff line,
+               in Jack's real voice, subtitle in sync */
+            G.endingVoiceDone=true;
+            say("A succulent Chinese meal?","JACK",2.9,true);
+            AudioSys.playVoice("succulent",true);
+          }
           if(Math.random()<rawDt*2.2)burst(mealTablePos.x+rand(-1.4,1.4),2.2,mealTablePos.z,0xffd94d,8,2.6,3,5);
           if(G.endingTimer>3.6)showEnding();
         }
@@ -8002,11 +8107,11 @@ function wireMenus(){
   });
   $("musicVol").addEventListener("input",function(ev){
     AudioSys.musicVol=ev.target.value/100;
-    if(AudioSys.ctx&&!AudioSys.muted)AudioSys.musicGain.gain.value=AudioSys.musicVol*.5;
+    AudioSys.applyGains(); /* keeps mute + voice duck intact */
   });
   $("sfxVol").addEventListener("input",function(ev){
     AudioSys.sfxVol=ev.target.value/100;
-    if(AudioSys.ctx&&!AudioSys.muted)AudioSys.sfxGain.gain.value=AudioSys.sfxVol;
+    AudioSys.applyGains(); /* voice drops follow this slider too */
   });
   $("shakeToggle").addEventListener("click",function(){
     shakeEnabled=!shakeEnabled;

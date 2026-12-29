@@ -38,7 +38,7 @@ Use the virtual joystick and on-screen buttons. Multitouch movement and attacks 
 - 8 levels, from Fortitude Valley to The Succulent Chinese Meal
 - Ridiculous officer swarms, pile-ons, headlock escapes, and the Democracy Manifest BLAM
 - Commander Brutality final boss
-- Exact quote subtitles from the viral scene
+- Exact quote subtitles from the viral scene, plus three brief drops of Jack's real voice: "Ta-ta and farewell" at stage clear, "democracy manifest" on the Manifest move, and "succulent Chinese meal" as he sits down to eat
 - Throwable cones, bins, chairs, crates, signs, and woks — roll and Manifest with them still in your hands
 - Destructible and damageable cars
 - Food pickups and power-ups
@@ -59,6 +59,6 @@ Use the virtual joystick and on-screen buttons. Multitouch movement and attacks 
 
 ## Notes
 
-This is an affectionate fictional parody tribute. It does not use broadcast footage, cloned voices, news logos, or copied game assets, and it does not imply endorsement by any person or organization depicted or referenced.
+This is an affectionate fictional parody tribute. It uses no broadcast footage, cloned voices, news logos, or copied game assets. Three brief excerpts of the original broadcast audio are included courtesy of the Seven Network / NFSA *Sounds of Australia*, as an unofficial parody tribute; nothing here implies endorsement by any person or organization depicted or referenced.
 
 Character models were customized from openly licensed MakeHuman assets. See the in-game Credits screen for attribution.
