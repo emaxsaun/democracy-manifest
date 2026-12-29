@@ -94,6 +94,32 @@ canvas{display:block}
 @keyframes bannerIn{from{transform:scale(2.4) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(-1deg);opacity:1}}
 #goArrow{position:absolute;top:42%;right:14px;font-family:Bangers,Impact,sans-serif;font-size:54px;color:#7dff6a;text-shadow:3px 3px 0 #0c5a1e;animation:goBounce .45s infinite alternate}
 @keyframes goBounce{from{transform:translateX(0)}to{transform:translateX(16px)}}
+/* Wave-boundary prompt: only while Jack is up against the police
+   cordon, anchored to the side he is trying to leave by, arrow
+   pointing back into the fight. Hidden the rest of the time. */
+#wallPrompt{position:absolute;top:36%;max-width:min(430px,86vw);text-align:center;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,14,26,.88),rgba(10,14,26,.78));
+  border:3px solid #ffd21f;border-radius:10px;padding:10px 18px 8px;
+  box-shadow:0 12px 34px rgba(0,0,0,.6),0 0 22px rgba(255,210,31,.28);
+  opacity:0;visibility:hidden;transform:translateY(8px) scale(.94);
+  transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+#wallPrompt::before,#wallPrompt::after{content:"";position:absolute;left:0;right:0;height:7px;
+  background:repeating-linear-gradient(45deg,#ffd21f 0 14px,#14161c 14px 28px)}
+#wallPrompt::before{top:0;border-radius:7px 7px 0 0}
+#wallPrompt::after{bottom:0;border-radius:0 0 7px 7px}
+#wallPrompt.show{opacity:1;visibility:visible;transform:translateY(0) scale(1);
+  transition:opacity .16s ease,transform .16s cubic-bezier(.2,1.6,.4,1)}
+#wallPrompt.at-left{left:max(12px,env(safe-area-inset-left,0px))}
+#wallPrompt.at-right{right:max(12px,env(safe-area-inset-right,0px))}
+#wallPromptMain{font-family:Bangers,Impact,sans-serif;font-size:clamp(27px,5.4vw,42px);
+  letter-spacing:2px;line-height:1.02;color:#ffd94d;white-space:nowrap;
+  text-shadow:3px 3px 0 #b3231b,5px 5px 0 rgba(0,0,0,.45)}
+#wallPrompt.at-right #wallPromptMain{animation:wallNudgeL .42s infinite alternate}
+#wallPrompt.at-left #wallPromptMain{animation:wallNudgeR .42s infinite alternate}
+@keyframes wallNudgeL{from{transform:translateX(0)}to{transform:translateX(-9px)}}
+@keyframes wallNudgeR{from{transform:translateX(0)}to{transform:translateX(9px)}}
+#wallPromptSub{font-size:clamp(16px,2.6vw,20px);font-weight:700;letter-spacing:.5px;color:#eaf4ff;
+  text-shadow:1px 1px 2px #000;margin-top:2px}
 #toast{position:absolute;top:calc(178px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(3,6,16,.82);border:2px solid #7fd0ff;border-radius:8px;padding:7px 16px;font-size:19px;font-weight:700;letter-spacing:.5px;text-align:center;max-width:92vw;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
 #toast.show{opacity:1;visibility:visible;transition:opacity .2s}
 #vignette{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h);pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%)}
@@ -227,7 +253,16 @@ body.touch.playing #prompt{bottom:calc(302px + max(env(safe-area-inset-bottom,0p
   .panel{max-height:calc(var(--app-h) - 16px)}
   #rating{font-size:64px}
 }
-@media (prefers-reduced-motion:reduce){#promptText,#goArrow,#demoFill.full{animation:none}}
+@media (prefers-reduced-motion:reduce){#promptText,#goArrow,#demoFill.full,#wallPromptMain{animation:none}}
+@media (max-width:640px){
+  #wallPrompt{top:31%;padding:9px 13px 7px}
+  #wallPromptMain{font-size:clamp(24px,7.4vw,34px);letter-spacing:1px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  #wallPrompt{top:30%;padding:7px 14px 5px}
+  #wallPromptMain{font-size:clamp(23px,6vh,34px)}
+  #wallPromptSub{font-size:15px}
+}
 /* ---------- Text fit: nothing cropped at any size/orientation ---------- */
 #hudTop{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
 #jackPlate,#scorePlate{min-width:0;max-width:48vw}
@@ -315,6 +350,7 @@ h2.screenTitle{font-size:clamp(34px,8vw,68px);line-height:1.02;overflow-wrap:bre
   <div id="toast"></div>
   <div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
   <div id="goArrow" class="hidden">GO&nbsp;➤</div>
+  <div id="wallPrompt" aria-live="polite"><div id="wallPromptMain">◀ FINISH THE WAVE!</div><div id="wallPromptSub">Back you go, Jack!</div></div>
   <div id="bossPlate" class="hidden"><div id="bossName">COMMANDER</div><div id="bossBar"><div id="bossFill"></div></div></div>
   <div id="prompt" class="hidden"><div id="promptText">MASH PUNCH!</div><div id="promptBar"><div id="promptFill"></div></div></div>
   <div id="subtitle"><span class="who" id="subWho">JACK</span><br><span class="line" id="subLine"></span></div>
@@ -353,6 +389,7 @@ h2.screenTitle{font-size:clamp(34px,8vw,68px);line-height:1.02;overflow-wrap:bre
     <h2 class="screenTitle">HOW TO PLAY</h2>
     <div class="card"><table>
       <tr><td>Move</td><td><b>WASD / arrows</b> or the joystick. You can move up &amp; down the street too.</td></tr>
+      <tr><td>Police tape</td><td>The glowing <b>police cordon</b> marks the wave arena. Finish the officers inside it — when it drops and the <b>GO ➤</b> arrow appears, head right!</td></tr>
       <tr><td>Punch (J / tap)</td><td>Chain <b>punch → punch → kick</b>. Keep mashing, it's that kind of game.</td></tr>
       <tr><td>Kick (K)</td><td>Big boot. Launches officers into other officers. Comedy!</td></tr>
       <tr><td>Jump (Space)</td><td>Then <b>PUNCH</b> mid-air for a flying kick.</td></tr>
@@ -5501,6 +5538,7 @@ function initFX(){
   var pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.22,map:softDotTex(),vertexColors:true,
     transparent:true,opacity:.95,depthWrite:false}));
   pts.frustumCulled=false;fxGroup.add(pts);
+  initWallIndicators();
 }
 var _c=new THREE.Color();
 function burst(x,y,z,color,n,speed,up,grav){
@@ -5571,6 +5609,187 @@ function updateShockwaves(dt){
     s.ring.material.opacity=.9*(1-s.t);
     if(s.t>=1){fxGroup.remove(s.ring);s.ring.geometry.dispose();s.ring.material.dispose();shockwaves.splice(i,1);}
   }
+}
+/* ================= WAVE BOUNDARY: POLICE CORDON =================
+   The wave arena ends used to be invisible walls: Jack just stopped
+   mid-street with no explanation. Now both ends carry a police-tape
+   cordon — tape strips, end posts with red/blue beacons, a hazard
+   line on the road and a soft blue glow — sitting exactly on the
+   stageBounds() limits for every level/checkpoint. It is subtle
+   while the wave runs, brightens as Jack nears an end, and pushing
+   against it pops a FINISH THE WAVE! prompt with an arrow back
+   into the fight. The moment the wave clears it fades out as the
+   GO arrow takes over. The tape sits on the bound itself; Jack's
+   centre clamps PLAYER_WALL_R inside it (see updatePlayer), so his
+   body stops at the tape instead of half-clipping through it. */
+var wallSides=[],wallPromptSide=0,wallPromptSubCache="",wallBumpCd=0;
+function policeTapeTex(){
+  if(texCache.policeTape)return texCache.policeTape;
+  texCache.policeTape=canvasTex(1024,96,function(g,w,h){
+    g.fillStyle="#ffd21f";g.fillRect(0,0,w,h);
+    g.fillStyle="#14161c";
+    g.fillRect(0,0,w,9);g.fillRect(0,h-9,w,9);
+    for(var x=-h;x<w;x+=64){ /* hazard ticks along both edges */
+      g.beginPath();g.moveTo(x,9);g.lineTo(x+22,9);g.lineTo(x+13,24);g.lineTo(x-9,24);g.fill();
+      g.beginPath();g.moveTo(x,h-9);g.lineTo(x+22,h-9);g.lineTo(x+31,h-24);g.lineTo(x+9,h-24);g.fill();
+    }
+    g.font="800 47px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";
+    g.textAlign="center";g.textBaseline="middle";
+    g.fillText("POLICE LINE — DO NOT CROSS — DEMOCRACY MANIFEST —",w/2,h/2+2);
+  });
+  texCache.policeTape.wrapS=THREE.RepeatWrapping;
+  texCache.policeTape.repeat.set(2,1);
+  return texCache.policeTape;
+}
+function wallGlowTex(){
+  if(texCache.wallGlow)return texCache.wallGlow;
+  texCache.wallGlow=canvasTex(256,256,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    var grad=g.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,"rgba(255,255,255,0)");
+    grad.addColorStop(.25,"rgba(255,255,255,.55)");
+    grad.addColorStop(.8,"rgba(255,255,255,.8)");
+    grad.addColorStop(1,"rgba(255,255,255,.15)");
+    g.fillStyle=grad;g.fillRect(0,0,w,h);
+    g.fillStyle="rgba(255,255,255,.5)";
+    for(var x=-h;x<w;x+=56){ /* diagonal energy stripes */
+      g.beginPath();g.moveTo(x,h);g.lineTo(x+18,h);g.lineTo(x+18+h*.55,0);g.lineTo(x+h*.55,0);g.fill();
+    }
+  });
+  texCache.wallGlow.wrapS=texCache.wallGlow.wrapT=THREE.RepeatWrapping;
+  texCache.wallGlow.repeat.set(3,1);
+  return texCache.wallGlow;
+}
+function hazardTex(){
+  if(texCache.hazard)return texCache.hazard;
+  texCache.hazard=canvasTex(128,128,function(g,w,h){
+    g.fillStyle="#ffd21f";g.fillRect(0,0,w,h);
+    g.fillStyle="#14161c";
+    for(var x=-h;x<w+h;x+=64){
+      g.beginPath();g.moveTo(x,h);g.lineTo(x+32,h);g.lineTo(x+32+h,0);g.lineTo(x+h,0);g.fill();
+    }
+  });
+  texCache.hazard.wrapS=texCache.hazard.wrapT=THREE.RepeatWrapping;
+  texCache.hazard.repeat.set(1,9);
+  return texCache.hazard;
+}
+function initWallIndicators(){
+  if(wallSides.length||!fxGroup)return;
+  [-1,1].forEach(function(side){
+    var group=new THREE.Group();group.visible=false;fxGroup.add(group);
+    var span=7.4; /* widest street; group.scale.z fits narrow stages */
+    var glowMat=new THREE.MeshBasicMaterial({map:wallGlowTex(),color:0x4da6ff,
+      transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    var glow=new THREE.Mesh(new THREE.PlaneGeometry(span,2.78),glowMat);
+    glow.position.y=1.39;glow.rotation.y=-side*Math.PI/2;glow.renderOrder=8;
+    group.add(glow);
+    var tapeMat=new THREE.MeshBasicMaterial({map:policeTapeTex(),
+      transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    var strips=[];
+    [.58,1.18,1.78].forEach(function(y,i){
+      var strip=new THREE.Mesh(new THREE.PlaneGeometry(span,.25),tapeMat);
+      strip.position.set(0,y,0);strip.rotation.y=-side*Math.PI/2;
+      strip.renderOrder=9;strip.userData.baseY=y;strip.userData.phase=i*1.7;
+      group.add(strip);strips.push(strip);
+    });
+    var groundMat=new THREE.MeshBasicMaterial({map:hazardTex(),
+      transparent:true,opacity:0,depthWrite:false});
+    var groundLine=new THREE.Mesh(new THREE.PlaneGeometry(.62,span),groundMat);
+    groundLine.rotation.x=-Math.PI/2;groundLine.position.y=.045;
+    groundLine.renderOrder=7;group.add(groundLine);
+    var postMat=new THREE.MeshBasicMaterial({color:0x2a4a7a,
+      transparent:true,opacity:0,depthWrite:false});
+    var redMat=new THREE.MeshBasicMaterial({color:0xff3b30,
+      transparent:true,opacity:0,depthWrite:false});
+    var blueMat=new THREE.MeshBasicMaterial({color:0x2a8aff,
+      transparent:true,opacity:0,depthWrite:false});
+    [-3.55,3.55].forEach(function(z,i){
+      var post=cyl(.05,.065,2.86,postMat,0,1.43,z,group,10);
+      var base=cyl(.23,.27,.13,postMat,0,.065,z,group,14);
+      var beacon=ball(.115,i===0?redMat:blueMat,0,2.97,z,group);
+      beacon.renderOrder=10;post.renderOrder=9;base.renderOrder=9;
+    });
+    /* chunky chevron hovering over the tape, pointing back in */
+    var arrowMat=new THREE.MeshBasicMaterial({color:0xffd94d,
+      transparent:true,opacity:0,depthWrite:false});
+    var arrow=new THREE.Mesh(new THREE.ConeGeometry(.36,.82,4),arrowMat);
+    arrow.position.set(-side*.58,2.95,0);
+    arrow.rotation.z=side>0?Math.PI/2:-Math.PI/2;
+    arrow.scale.set(1,1,.42);arrow.renderOrder=10;group.add(arrow);
+    group.traverse(function(o){o.castShadow=false;o.receiveShadow=false;});
+    wallSides.push({side:side,group:group,glowMat:glowMat,tapeMat:tapeMat,
+      groundMat:groundMat,postMat:postMat,redMat:redMat,blueMat:blueMat,
+      arrowMat:arrowMat,arrow:arrow,strips:strips,fade:0,intensity:0});
+  });
+}
+function hideWallPrompt(){
+  wallPromptSide=0;wallPromptSubCache="";
+  var el=$("wallPrompt");if(el)el.className="";
+}
+function updateWallIndicators(dt){
+  if(!wallSides.length)return;
+  var st=STAGES[G.stage];
+  var active=G.mode==="playing"&&!!player&&!st.interior&&
+    (G.waveActive||G.spawnQueue.length>0);
+  var bounds=active?stageBounds():null;
+  var mv=active?moveVector():{x:0,z:0,len:0};
+  wallBumpCd-=dt;
+  var promptSide=0,promptDist=1e9;
+  wallSides.forEach(function(w){
+    var targetFade=active?1:0;
+    var step=dt*(active?3.4:4.6); /* drops fast as the GO arrow lands */
+    w.fade+=clamp(targetFade-w.fade,-step,step);
+    if(!active&&w.fade<=.001){w.group.visible=false;w.intensity=0;return;}
+    w.group.visible=true;
+    if(active){
+      w.group.position.x=w.side<0?bounds.minX:bounds.maxX;
+      w.group.scale.z=(bounds.maxZ-bounds.minZ)/7.4;
+    }
+    /* distance from Jack's body surface to the tape: 0 at contact */
+    var dist=active?((w.side<0?player.x-bounds.minX:bounds.maxX-player.x)
+      -PLAYER_WALL_R):99;
+    var pushing=active&&dist<.45&&
+      ((w.side<0&&(mv.x<-.25||player.vx<-2.6))||
+       (w.side>0&&(mv.x>.25||player.vx>2.6)));
+    var near=clamp(1-dist/4.6,0,1);
+    near=near*near*(3-2*near); /* smoothstep */
+    var targetI=active?clamp(.34+near*.66+(pushing?.3:0),0,1.2):0;
+    w.intensity=lerp(w.intensity,targetI,1-Math.exp(-dt*8));
+    var pulse=reducedMotion?.5:
+      Math.sin(G.time*(pushing?11:5.5)+(w.side>0?0:Math.PI))*.5+.5;
+    var a=w.fade,i=w.intensity;
+    w.glowMat.opacity=a*(.04+.13*i+.04*pulse*i);
+    w.tapeMat.opacity=a*(.42+.58*Math.min(1,i));
+    w.groundMat.opacity=a*(.26+.58*Math.min(1,i));
+    w.postMat.opacity=a*(.5+.5*Math.min(1,i));
+    w.redMat.opacity=a*(.35+.65*pulse)*Math.min(1,i+.25);
+    w.blueMat.opacity=a*(.35+.65*(1-pulse))*Math.min(1,i+.25);
+    w.arrowMat.opacity=a*clamp((i-.16)*1.6,0,1);
+    w.arrow.position.y=2.95+(reducedMotion?0:Math.sin(G.time*4.2+w.side*1.3)*.07);
+    w.arrow.position.x=-w.side*(.58+(pushing&&!reducedMotion?.13*pulse:0));
+    if(!reducedMotion)w.strips.forEach(function(s){
+      s.position.y=s.userData.baseY+Math.sin(G.time*2.1+s.userData.phase)*.018;
+    });
+    if(active&&dist<2.65&&dist<promptDist){promptSide=w.side;promptDist=dist;}
+    if(pushing&&wallBumpCd<=0){
+      wallBumpCd=1.6;
+      burst(w.group.position.x,1.25,player.z,0xffd94d,10,2.2,2.2);
+      AudioSys.radio();addShake(.06);
+    }
+  });
+  var el=$("wallPrompt");
+  if(promptSide!==0){
+    if(wallPromptSide!==promptSide){
+      wallPromptSide=promptSide;
+      el.className="show "+(promptSide<0?"at-left":"at-right");
+      $("wallPromptMain").textContent=
+        promptSide<0?"FINISH THE WAVE! ▶":"◀ FINISH THE WAVE!";
+    }
+    var rem=remainingEnemies();
+    var sub=rem>0?("Back you go, Jack — "+rem+
+      (rem===1?" officer":" officers")+" left!"):"Back you go, Jack!";
+    if(sub!==wallPromptSubCache){wallPromptSubCache=sub;$("wallPromptSub").textContent=sub;}
+  }else if(wallPromptSide!==0)hideWallPrompt();
 }
 function addShake(amt){if(shakeEnabled)shakeAmt=Math.min(1,shakeAmt+amt);}
 /* caps fly off on big launches — the comedy is in the headwear */
@@ -5769,6 +5988,11 @@ function removeEnemy(e){
 }
 function clearEnemies(){while(enemies.length)removeEnemy(enemies[0]);G.headlock=null;G.grabbing=null;G.bossRef=null;}
 /* ================= COMBAT CORE ================= */
+/* Jack's body radius against the arena ends: his centre stops this
+   far inside stageBounds(), so torso/guard fists/planted feet meet
+   the police tape (drawn exactly on the bound) instead of crossing
+   it. Slightly over his .37 solid-world radius for margin. */
+var PLAYER_WALL_R=.42;
 function stageBounds(){
   var st=STAGES[G.stage];
   var z=st.narrow?2.7:3.7;
@@ -6105,9 +6329,11 @@ function startHeadlock(e){
   player.state="headlocked";player.stateT=0;player.anim="headlocked";
   player.vx=player.vz=0;
   e.state="headlocking";e.stateT=0;e.anim="headlocking";releaseToken(e);
-  /* officer steps in beside Jack, arm round the neck */
+  /* officer steps in beside Jack, arm round the neck — inside the
+     cordon even when Jack is backed against the tape */
   var side=e.x<player.x?-1:1;
-  e.x=player.x+side*.78;e.z=player.z-.28;
+  var hb=stageBounds();
+  e.x=clamp(player.x+side*.78,hb.minX+.36,hb.maxX-.36);e.z=player.z-.28;
   resolveSolids(e,.36,{clearance:-.35});
   e.face=Math.atan2(player.x-e.x,player.z-e.z);
   player.face=e.face+Math.PI*.82;
@@ -6462,6 +6688,7 @@ function updatePlayer(dt){
   p.dodgeCd=Math.max(0,p.dodgeCd-dt);
   var mv=moveVector();
   var bounds=stageBounds();
+  var prevX=p.x,prevZ=p.z;
   var spin=0,talk=G.talkTimer>0;
   switch(p.state){
     case "free": {
@@ -6528,7 +6755,11 @@ function updatePlayer(dt){
       var e=G.grabbing;
       if(e){
         var fv=facingVec(p.face);
-        e.x=p.x+fv.x*.95;e.z=p.z+fv.z*.95;e.y=.5+.06*Math.sin(G.time*11);
+        /* held officer stays inside the cordon too: facing outward
+           at the tape presses him against it, never through it */
+        e.x=clamp(p.x+fv.x*.95,bounds.minX+.36,bounds.maxX-.36);
+        e.z=clamp(p.z+fv.z*.95,bounds.minZ+.36,bounds.maxZ-.36);
+        e.y=.5+.06*Math.sin(G.time*11);
         e.face=p.face+Math.PI;
         if(p.stateT>2.4){throwGrabbed(fv.x,fv.z);}
       }else{p.state="free";p.stateT=0;$("prompt").classList.add("hidden");}
@@ -6547,7 +6778,7 @@ function updatePlayer(dt){
   }
   /* solid world: cars/props/fixtures block and slide, never clip */
   resolveSolids(p,.37,{bounce:p.state==="down"?.3:0,onSupport:true});
-  p.x=clamp(p.x,bounds.minX,bounds.maxX);
+  p.x=clamp(p.x,bounds.minX+PLAYER_WALL_R,bounds.maxX-PLAYER_WALL_R);
   p.z=clamp(p.z,bounds.minZ,bounds.maxZ);
   /* soft push from enemies so Jack isn't swallowed */
   enemies.forEach(function(e){
@@ -6559,8 +6790,21 @@ function updatePlayer(dt){
     }
   });
   resolveSolids(p,.37,{bounce:p.state==="down"?.3:0,onSupport:true});
-  p.x=clamp(p.x,bounds.minX,bounds.maxX);
+  p.x=clamp(p.x,bounds.minX+PLAYER_WALL_R,bounds.maxX-PLAYER_WALL_R);
   p.z=clamp(p.z,bounds.minZ,bounds.maxZ);
+  /* legs match ground actually covered after clamping/sliding:
+     running head-on into the cordon (or a car) braces Jack in his
+     guard instead of churning a full stride through the tape —
+     same treatment blocked officers already get */
+  if(p.state==="free"&&p.moving&&(p.y-(p.supportY||0))<=.25&&dt>0){
+    var runSpeed=(G.democracyMode>0?7.9:6.9);
+    var intended=runSpeed*mv.len*dt;
+    var actual=Math.sqrt(Math.pow(p.x-prevX,2)+Math.pow(p.z-prevZ,2));
+    var ratio=intended>0?clamp(actual/intended,0,1):1;
+    if(ratio<1)p.phase-=dt*runSpeed*2.25*(1-ratio);
+    p.speedNow=Math.min(runSpeed,actual/dt);
+    if(ratio<.2)p.anim=G.carrying?"carry":"guard";
+  }
   /* gravity / jump, landing on ground, bonnet, roof, crate or table */
   p.supportY=supportHeight(p.x,p.z,p.y);
   if(p.y>p.supportY+.001||p.vy>0){
@@ -6852,6 +7096,9 @@ function updateEnemy(e,dt){
       if(G.headlock)radius=Math.max(radius,2.7); /* crowd watches the headlock */
       var tx=player.x+Math.cos(e.slotAngle)*radius;
       var tz=player.z+Math.sin(e.slotAngle)*radius*.72;
+      /* slot stays inside the cordon: no officer stands beyond the
+         tape waiting his turn */
+      tx=clamp(tx,bounds.minX+.36,bounds.maxX-.36);
       tz=clamp(tz,bounds.minZ,bounds.maxZ);
       /* slot target never inside a car/prop, or he runs in place
          against it forever */
@@ -6921,6 +7168,15 @@ function updateEnemy(e,dt){
     {clearance:-.35,bounce:(e.state==="thrown"||e.state==="ko"||e.state==="down")?.35:0});
   e.x=clamp(e.x,bounds.minX-6,bounds.maxX+6);
   e.z=clamp(e.z,bounds.minZ-.4,bounds.maxZ+.4);
+  /* cordon: officers sprint in from outside (their own tape) and
+     knocked bodies can fly out and re-enter, but once inside, an
+     officer on his feet stays inside — no standing or lunging
+     through the tape while Jack is backed against it */
+  var officerR=e.type==="bicycle"?.44:.36;
+  if(e.x>bounds.minX+officerR&&e.x<bounds.maxX-officerR)e.insideArena=true;
+  else if(e.x<=bounds.minX||e.x>=bounds.maxX)e.insideArena=false;
+  if(e.insideArena&&/^(enter|chase|pile|recover|strike|strikeTelegraph|grabTelegraph|chargeTelegraph|spinTelegraph|spinning|summon|headlocking)$/.test(e.state))
+    e.x=clamp(e.x,bounds.minX+officerR,bounds.maxX-officerR);
   /* bicycle tip-over */
   if(e.bike){
     var down=e.state==="down"||e.state==="ko"||e.state==="thrown"||e.state==="hurt"||e.state==="grabbed";
@@ -6999,6 +7255,7 @@ function startStage(idx){
   $("bossPlate").classList.add("hidden");
   $("goArrow").classList.add("hidden");
   $("prompt").classList.add("hidden");
+  hideWallPrompt();
   $("stageLine").textContent=(idx+1)+". "+st.name;
   $("objective").textContent=st.objective;
   banner(st.name,st.sub,2.6);
@@ -7046,6 +7303,7 @@ function queueWave(){
   G.waveActive=true;
   G.spawnTimer=Math.min(G.spawnTimer||0,.35);
   $("goArrow").classList.add("hidden");
+  hideWallPrompt();
   $("objective").textContent=st.objective;
 }
 function spawnFromQueue(){
@@ -7094,6 +7352,7 @@ function checkWaveClear(){
     return;
   }
   if(G.checkpoint<2){
+    hideWallPrompt(); /* cordon fades as the GO arrow takes over */
     $("goArrow").classList.remove("hidden");
     $("objective").textContent="Clear! Head right — the meal awaits! ➤";
     sayRandom(QUOTES.go);
@@ -7103,6 +7362,7 @@ function checkWaveClear(){
     if(G.stage===0&&G.checkpoint===0)
       setTimeout(function(){if(G.mode==="playing")toast("SHIFT / DODGE rolls through trouble · E / GRAB throws officers & props!");},2600);
   }else{
+    hideWallPrompt();
     pendingClear=1.6;
     player.state="celebrate";player.stateT=0;
     sayRandom(["Ta-ta and farewell.","Gentlemen, this is democracy manifest!"],"JACK",true,true);
@@ -7223,6 +7483,7 @@ function clearTitle(){
 function goToMenu(){
   G.mode="menu";
   document.body.classList.remove("playing");
+  hideWallPrompt();
   clearEnemies();clearHeadlockUI();
   buildStage(0);
   buildTitle();
@@ -7478,6 +7739,7 @@ function frame(now){
       G.time+=dt;
       updateEnvironment(dt);
       updateParticles(dt);updateFloaters(dt);updateShockwaves(dt);updateFlyingCaps(dt);
+      updateWallIndicators(dt);
       if(G.mode==="menu"){
         titleActors.forEach(function(a){
           applyPose(a.person,a.anim,0,a.phase,G.time,dt,{}); /* title mouth stays barely open like the photo */
@@ -7502,8 +7764,11 @@ function frame(now){
             G.arrest=clamp(G.arrest+dt*(5+pilers*2.1),0,100);
             G.democracy=clamp(G.democracy+dt*(2.0+pilers*1.1),0,100); /* pile fuels the BLAM, slower */
             $("promptFill").style.width=(hl.escape*100)+"%";
-            /* dragged slowly toward the car / right */
-            var drag=dt*.55;
+            /* dragged slowly toward the car / right, but the cordon
+               holds: neither Jack nor his captor crosses the tape */
+            var drag=dt*.55,db=stageBounds();
+            drag=Math.min(drag,Math.max(0,db.maxX-PLAYER_WALL_R-player.x),
+              Math.max(0,db.maxX-.36-hl.e.x));
             player.x+=drag;hl.e.x+=drag;
             if(Math.random()<dt*6)burst(player.x,1.9,player.z,0xffd94d,4,2,2.4);
             if(G.arrest>=100){G.arrest=0;clearHeadlockUI();loseLife("arrested");}
@@ -8009,6 +8274,15 @@ function init(){
       boss:G.bossRef?{hp:Math.round(G.bossRef.hp),maxHp:G.bossRef.maxHp,
         x:+G.bossRef.x.toFixed(1),height:G.bossRef.person.cfg.height}:null,
       bossSpawned:G.bossSpawned,bossDefeated:G.bossDefeated,
+      wall:{active:!!(G.mode==="playing"&&!STAGES[G.stage].interior&&
+          (G.waveActive||G.spawnQueue.length)),
+        bounds:stageBounds(),promptSide:wallPromptSide,
+        prompt:$("wallPrompt").className,
+        promptText:$("wallPromptMain").textContent,
+        sides:wallSides.map(function(w){return {side:w.side,
+          x:+w.group.position.x.toFixed(2),visible:w.group.visible,
+          fade:+w.fade.toFixed(2),intensity:+w.intensity.toFixed(2),
+          tapeOpacity:+w.tapeMat.opacity.toFixed(2)};})},
       bossPlate:!$("bossPlate").classList.contains("hidden"),
       cam:{x:+camX.toFixed(2),y:+camY.toFixed(2),z:+camZ.toFixed(2)},
       gpuUserEnabled:GPU.userEnabled,gpuFailReason:GPU.failReason,
